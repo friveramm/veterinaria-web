@@ -1,0 +1,460 @@
+[
+    {
+        "model": "auth.user",
+        "pk": 5,
+        "fields": {
+            "username": "camila_cliente",
+            "first_name": "Camila",
+            "last_name": "Rojas",
+            "email": "camila.rojas@example.com",
+            "password": "pbkdf2_sha256$1200000$demoClinica01$nSsbsFhw5CZDNcZBV6Cok62g4WuPwJoeD3qG47S/IqQ=",
+            "is_staff": false,
+            "is_active": true
+        }
+    },
+    {
+        "model": "clinica.dueno",
+        "pk": "c8e92fda-4c65-5161-a6aa-25eff4330054",
+        "fields": {
+            "user": 5,
+            "rut": "112223339",
+            "nombre": "Camila Rojas",
+            "direccion": "Los Leones 456, Providencia",
+            "correo": "camila.rojas@example.com",
+            "fono": "+56912345678"
+        }
+    },
+    {
+        "model": "clinica.mascota",
+        "pk": "5cbcb697-c34b-563f-b4a4-d7dcafd3dcb6",
+        "fields": {
+            "nombre": "Miso",
+            "dueno": "c8e92fda-4c65-5161-a6aa-25eff4330054",
+            "n_chip": "985112000345672",
+            "fec_nac": "2021-08-20",
+            "especie": "Felino",
+            "enfermedades": [
+                2
+            ]
+        }
+    },
+    {
+        "model": "clinica.mascota",
+        "pk": "3fe3edb4-59f8-5779-af08-87bb3656097a",
+        "fields": {
+            "nombre": "Rocky",
+            "dueno": "c8e92fda-4c65-5161-a6aa-25eff4330054",
+            "n_chip": null,
+            "fec_nac": "2019-01-10",
+            "especie": "Canino",
+            "enfermedades": []
+        }
+    },
+    {
+        "model": "clinica.ficha",
+        "pk": "801c0b87-41d5-58a0-bfce-d2479c441c0a",
+        "fields": {
+            "n_ficha": 1,
+            "mascota": "91a2b3c4-e5f6-7a8b-9c0d-1e2f3a4b5c6d"
+        }
+    },
+    {
+        "model": "clinica.ficha",
+        "pk": "48fbe83b-fe53-51e3-87bb-d8c992c2406d",
+        "fields": {
+            "n_ficha": 2,
+            "mascota": "5cbcb697-c34b-563f-b4a4-d7dcafd3dcb6"
+        }
+    },
+    {
+        "model": "clinica.ficha",
+        "pk": "3662c498-9af2-58ca-9a1a-6f4d68f894c7",
+        "fields": {
+            "n_ficha": 3,
+            "mascota": "3fe3edb4-59f8-5779-af08-87bb3656097a"
+        }
+    },
+    {
+        "model": "clinica.cita",
+        "pk": "7d0a60fc-8625-579a-af8c-6ce78b38ba76",
+        "fields": {
+            "n_cita": 1,
+            "mascota": "91a2b3c4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "profesional": "f1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "sucursal": "e1a2b3c4-d5e6-7f8a-9b0c-1d2e3f4a5b6c",
+            "dia": "2026-10-05",
+            "hora": "10:00:00",
+            "duracion_minutos": 30,
+            "hora_fin": "10:30:00",
+            "monto_total": 25000,
+            "divisa": "CLP"
+        }
+    },
+    {
+        "model": "clinica.detallecita",
+        "pk": "9ec50d4d-b277-56c0-a561-75d712eacfee",
+        "fields": {
+            "cita": "7d0a60fc-8625-579a-af8c-6ce78b38ba76",
+            "servicio": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "monto_total": 25000
+        }
+    },
+    {
+        "model": "clinica.entradacita",
+        "pk": "4a2a0c84-106e-5ee7-8590-d80bc604198d",
+        "fields": {
+            "cita": "7d0a60fc-8625-579a-af8c-6ce78b38ba76",
+            "descripcion": "Control anual. Peso estable (14,2 kg), buen estado general. Se recomienda mantener la dieta actual."
+        }
+    },
+    {
+        "model": "clinica.feedback",
+        "pk": 1,
+        "fields": {
+            "cita": "7d0a60fc-8625-579a-af8c-6ce78b38ba76",
+            "n_estrellas": 5,
+            "descripcion": "Muy buena atención, el doctor fue muy amable con Luna."
+        }
+    },
+    {
+        "model": "clinica.cita",
+        "pk": "341159b5-43c4-59a9-a54c-aea8e4ccb50f",
+        "fields": {
+            "n_cita": 2,
+            "mascota": "91a2b3c4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "profesional": "f2b3c4d5-e6f7-8a9b-0c1d-2e3f4a5b6c7d",
+            "sucursal": "e1a2b3c4-d5e6-7f8a-9b0c-1d2e3f4a5b6c",
+            "dia": "2026-11-10",
+            "hora": "11:00:00",
+            "duracion_minutos": 20,
+            "hora_fin": "11:20:00",
+            "monto_total": 18000,
+            "divisa": "CLP"
+        }
+    },
+    {
+        "model": "clinica.detallecita",
+        "pk": "f50747cf-157a-5a73-907f-66663106f187",
+        "fields": {
+            "cita": "341159b5-43c4-59a9-a54c-aea8e4ccb50f",
+            "servicio": "ddd9d707-322e-5703-8af7-d1aba420988f",
+            "monto_total": 18000
+        }
+    },
+    {
+        "model": "clinica.entradacita",
+        "pk": "7ca59e6f-cb80-5965-8061-2ab55328a7ef",
+        "fields": {
+            "cita": "341159b5-43c4-59a9-a54c-aea8e4ccb50f",
+            "descripcion": "Vacunación anual aplicada sin reacciones. Próximo refuerzo en 12 meses."
+        }
+    },
+    {
+        "model": "clinica.cita",
+        "pk": "dd719c3c-bcb5-581d-a403-7d4aec3c9062",
+        "fields": {
+            "n_cita": 3,
+            "mascota": "5cbcb697-c34b-563f-b4a4-d7dcafd3dcb6",
+            "profesional": "f1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "sucursal": "e1a2b3c4-d5e6-7f8a-9b0c-1d2e3f4a5b6c",
+            "dia": "2026-10-21",
+            "hora": "15:00:00",
+            "duracion_minutos": 30,
+            "hora_fin": "15:30:00",
+            "monto_total": 25000,
+            "divisa": "CLP"
+        }
+    },
+    {
+        "model": "clinica.detallecita",
+        "pk": "753ddd60-e7d6-5224-a03f-061658ed91c1",
+        "fields": {
+            "cita": "dd719c3c-bcb5-581d-a403-7d4aec3c9062",
+            "servicio": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "monto_total": 25000
+        }
+    },
+    {
+        "model": "clinica.entradacita",
+        "pk": "d9fa116a-db02-5ce1-8e32-4a06807f6993",
+        "fields": {
+            "cita": "dd719c3c-bcb5-581d-a403-7d4aec3c9062",
+            "descripcion": "Control por rascado de orejas. Se observa otitis leve; se indican gotas óticas cada 12 horas por 7 días."
+        }
+    },
+    {
+        "model": "clinica.feedback",
+        "pk": 2,
+        "fields": {
+            "cita": "dd719c3c-bcb5-581d-a403-7d4aec3c9062",
+            "n_estrellas": 4,
+            "descripcion": "Rápido y claro con las indicaciones."
+        }
+    },
+    {
+        "model": "clinica.cita",
+        "pk": "7a74778c-abf9-56c4-8f1b-bbaa144625b8",
+        "fields": {
+            "n_cita": 4,
+            "mascota": "3fe3edb4-59f8-5779-af08-87bb3656097a",
+            "profesional": "f2b3c4d5-e6f7-8a9b-0c1d-2e3f4a5b6c7d",
+            "sucursal": "e1a2b3c4-d5e6-7f8a-9b0c-1d2e3f4a5b6c",
+            "dia": "2026-11-24",
+            "hora": "16:00:00",
+            "duracion_minutos": 60,
+            "hora_fin": "17:00:00",
+            "monto_total": 65000,
+            "divisa": "CLP"
+        }
+    },
+    {
+        "model": "clinica.detallecita",
+        "pk": "75f1bb7c-7630-53c7-98e6-abfdf542b5c1",
+        "fields": {
+            "cita": "7a74778c-abf9-56c4-8f1b-bbaa144625b8",
+            "servicio": "adb82b41-2a3b-593b-a038-6363075873ac",
+            "monto_total": 65000
+        }
+    },
+    {
+        "model": "clinica.entradacita",
+        "pk": "c93bedb0-2344-595c-967d-dd9217d22f2e",
+        "fields": {
+            "cita": "7a74778c-abf9-56c4-8f1b-bbaa144625b8",
+            "descripcion": "Limpieza dental bajo sedación sin complicaciones. Se retiró sarro moderado."
+        }
+    },
+    {
+        "model": "clinica.feedback",
+        "pk": 3,
+        "fields": {
+            "cita": "7a74778c-abf9-56c4-8f1b-bbaa144625b8",
+            "n_estrellas": 3,
+            "descripcion": "Buen trabajo, pero la espera fue larga."
+        }
+    },
+    {
+        "model": "clinica.cita",
+        "pk": "6826d460-655e-58e6-803e-4d6b51898473",
+        "fields": {
+            "n_cita": 5,
+            "mascota": "91a2b3c4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "profesional": "f2b3c4d5-e6f7-8a9b-0c1d-2e3f4a5b6c7d",
+            "sucursal": "e1a2b3c4-d5e6-7f8a-9b0c-1d2e3f4a5b6c",
+            "dia": "2030-03-05",
+            "hora": "10:00:00",
+            "duracion_minutos": 30,
+            "hora_fin": "10:30:00",
+            "monto_total": 25000,
+            "divisa": "CLP"
+        }
+    },
+    {
+        "model": "clinica.detallecita",
+        "pk": "77c20540-b2b2-583f-8a65-0035dba5d4bf",
+        "fields": {
+            "cita": "6826d460-655e-58e6-803e-4d6b51898473",
+            "servicio": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "monto_total": 25000
+        }
+    },
+    {
+        "model": "clinica.cita",
+        "pk": "12090c85-da7e-55b3-a268-68e5f3b8bf49",
+        "fields": {
+            "n_cita": 6,
+            "mascota": "5cbcb697-c34b-563f-b4a4-d7dcafd3dcb6",
+            "profesional": "f1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "sucursal": "e1a2b3c4-d5e6-7f8a-9b0c-1d2e3f4a5b6c",
+            "dia": "2030-03-12",
+            "hora": "09:30:00",
+            "duracion_minutos": 15,
+            "hora_fin": "09:45:00",
+            "monto_total": 12000,
+            "divisa": "CLP"
+        }
+    },
+    {
+        "model": "clinica.detallecita",
+        "pk": "87fa97d5-62e1-51a2-a357-4e91935d63b7",
+        "fields": {
+            "cita": "12090c85-da7e-55b3-a268-68e5f3b8bf49",
+            "servicio": "df60b1af-acf2-5755-967c-b1f524d24894",
+            "monto_total": 12000
+        }
+    },
+    {
+        "model": "auth.user",
+        "pk": 6,
+        "fields": {
+            "username": "tomas_cliente",
+            "first_name": "Tomás",
+            "last_name": "Herrera",
+            "email": "tomas.herrera@example.com",
+            "password": "pbkdf2_sha256$1200000$demoClinica01$nSsbsFhw5CZDNcZBV6Cok62g4WuPwJoeD3qG47S/IqQ=",
+            "is_staff": false,
+            "is_active": true
+        }
+    },
+    {
+        "model": "auth.user",
+        "pk": 7,
+        "fields": {
+            "username": "valentina_cliente",
+            "first_name": "Valentina",
+            "last_name": "Soto",
+            "email": "valentina.soto@example.com",
+            "password": "pbkdf2_sha256$1200000$demoClinica01$nSsbsFhw5CZDNcZBV6Cok62g4WuPwJoeD3qG47S/IqQ=",
+            "is_staff": false,
+            "is_active": true
+        }
+    },
+    {
+        "model": "clinica.dueno",
+        "pk": "6d3556de-a067-5aae-8b5c-30d64d4385a4",
+        "fields": {
+            "user": 6,
+            "rut": "121212129",
+            "nombre": "Tomás Herrera",
+            "direccion": "Av. Irarrázaval 2090, Ñuñoa",
+            "correo": "tomas.herrera@example.com",
+            "fono": "+56923456789"
+        }
+    },
+    {
+        "model": "clinica.dueno",
+        "pk": "6e5a1e0b-f9ec-59ce-8133-945a33fd6149",
+        "fields": {
+            "user": 7,
+            "rut": "151515150",
+            "nombre": "Valentina Soto",
+            "direccion": "Pedro de Valdivia 1550, Ñuñoa",
+            "correo": "valentina.soto@example.com",
+            "fono": "+56934567890"
+        }
+    },
+    {
+        "model": "clinica.mascota",
+        "pk": "b5014dfc-7f49-53ca-b5ac-69a440153cdd",
+        "fields": {
+            "nombre": "Bruno",
+            "dueno": "6d3556de-a067-5aae-8b5c-30d64d4385a4",
+            "n_chip": "985112000345673",
+            "fec_nac": "2020-05-12",
+            "especie": "Canino",
+            "enfermedades": []
+        }
+    },
+    {
+        "model": "clinica.mascota",
+        "pk": "4cd58454-06a7-55cb-aaa0-08fe6fd993a8",
+        "fields": {
+            "nombre": "Kira",
+            "dueno": "6e5a1e0b-f9ec-59ce-8133-945a33fd6149",
+            "n_chip": "985112000345674",
+            "fec_nac": "2022-11-03",
+            "especie": "Felino",
+            "enfermedades": []
+        }
+    },
+    {
+        "model": "clinica.ficha",
+        "pk": "35070ec3-499e-5875-a4e1-44626696cee5",
+        "fields": {
+            "n_ficha": 4,
+            "mascota": "b5014dfc-7f49-53ca-b5ac-69a440153cdd"
+        }
+    },
+    {
+        "model": "clinica.ficha",
+        "pk": "5a26f602-8892-5c0f-8cd0-a0143eba1870",
+        "fields": {
+            "n_ficha": 5,
+            "mascota": "4cd58454-06a7-55cb-aaa0-08fe6fd993a8"
+        }
+    },
+    {
+        "model": "clinica.cita",
+        "pk": "77f13dcb-5b58-543e-b111-15d0d4c3dfbc",
+        "fields": {
+            "n_cita": 7,
+            "mascota": "b5014dfc-7f49-53ca-b5ac-69a440153cdd",
+            "profesional": "f2b3c4d5-e6f7-8a9b-0c1d-2e3f4a5b6c7d",
+            "sucursal": "e1a2b3c4-d5e6-7f8a-9b0c-1d2e3f4a5b6c",
+            "dia": "2026-09-15",
+            "hora": "12:00:00",
+            "duracion_minutos": 90,
+            "hora_fin": "13:30:00",
+            "monto_total": 85000,
+            "divisa": "CLP"
+        }
+    },
+    {
+        "model": "clinica.detallecita",
+        "pk": "abce0694-9af3-5656-9ac7-379ce8f3aa10",
+        "fields": {
+            "cita": "77f13dcb-5b58-543e-b111-15d0d4c3dfbc",
+            "servicio": "b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e",
+            "monto_total": 85000
+        }
+    },
+    {
+        "model": "clinica.entradacita",
+        "pk": "89fbeadd-1212-52a9-9261-cc1adf870840",
+        "fields": {
+            "cita": "77f13dcb-5b58-543e-b111-15d0d4c3dfbc",
+            "descripcion": "Esterilización sin complicaciones. Reposo de 10 días y control de la herida a los 7 días."
+        }
+    },
+    {
+        "model": "clinica.feedback",
+        "pk": 4,
+        "fields": {
+            "cita": "77f13dcb-5b58-543e-b111-15d0d4c3dfbc",
+            "n_estrellas": 5,
+            "descripcion": "Excelente equipo. Bruno se recuperó rapidísimo y nos explicaron cada paso. Totalmente recomendados."
+        }
+    },
+    {
+        "model": "clinica.cita",
+        "pk": "0dbc44c4-cd2d-5579-aec4-83feaedccdc9",
+        "fields": {
+            "n_cita": 8,
+            "mascota": "4cd58454-06a7-55cb-aaa0-08fe6fd993a8",
+            "profesional": "f1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "sucursal": "e1a2b3c4-d5e6-7f8a-9b0c-1d2e3f4a5b6c",
+            "dia": "2026-09-23",
+            "hora": "16:00:00",
+            "duracion_minutos": 20,
+            "hora_fin": "16:20:00",
+            "monto_total": 18000,
+            "divisa": "CLP"
+        }
+    },
+    {
+        "model": "clinica.detallecita",
+        "pk": "0081e501-d690-5c33-8461-2786f96f9368",
+        "fields": {
+            "cita": "0dbc44c4-cd2d-5579-aec4-83feaedccdc9",
+            "servicio": "ddd9d707-322e-5703-8af7-d1aba420988f",
+            "monto_total": 18000
+        }
+    },
+    {
+        "model": "clinica.entradacita",
+        "pk": "6fa1e388-8065-52fe-a60b-14bfc92cfb5f",
+        "fields": {
+            "cita": "0dbc44c4-cd2d-5579-aec4-83feaedccdc9",
+            "descripcion": "Vacunación triple felina aplicada. Sin reacciones adversas. Control en 12 meses."
+        }
+    },
+    {
+        "model": "clinica.feedback",
+        "pk": 5,
+        "fields": {
+            "cita": "0dbc44c4-cd2d-5579-aec4-83feaedccdc9",
+            "n_estrellas": 4,
+            "descripcion": "Atención cálida y explicaciones muy claras. Volveremos para el próximo control."
+        }
+    }
+]
