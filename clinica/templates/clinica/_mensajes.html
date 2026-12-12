@@ -1,0 +1,11 @@
+{# Mensajes de Django (success, info, warning, error) con accesibilidad y estilo unificados #}
+{% if messages %}
+<div class="container mt-4" aria-live="polite">
+    {% for m in messages %}
+        <div class="alert alert-{% if m.level_tag == 'error' %}danger{% else %}{{ m.level_tag }}{% endif %} alert-dismissible fade show shadow-sm" role="{% if m.level_tag == 'error' or m.level_tag == 'warning' %}alert{% else %}status{% endif %}">
+            {{ m }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}

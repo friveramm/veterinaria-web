@@ -1,0 +1,52 @@
+{% extends 'clinica/base_clientes.html' %}
+{% load static %}
+
+{% block title %}Iniciar Sesión - Mi Veterinaria{% endblock %}
+
+{% block content %}
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                <div class="card shadow-sm border-0 mt-4">
+                    <div class="card-body p-4">
+                        
+                        <div class="text-center mb-4">
+                            <h3 class="card-title fw-bold text-primary mb-1">Acceso al Sistema</h3>
+                            <p class="text-muted small">Ingresa tus credenciales para continuar</p>
+                        </div>
+                        
+                        {% if form.errors %}
+                            <div class="alert alert-danger p-2 small text-center">Usuario o contraseña incorrectos.</div>
+                        {% endif %}
+
+                        <form method="POST">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="campo-username" class="form-label text-muted small fw-bold">Nombre de Usuario</label>
+                                <input id="campo-username" type="text" name="username" class="form-control bg-light" required autocomplete="username" spellcheck="false">
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="campo-password" class="form-label text-muted small fw-bold mb-0">Contraseña</label>
+                                    <a href="#" class="small text-decoration-none fw-bold text-primary">¿Olvidaste tu contraseña?</a>
+                                </div>
+                                <input id="campo-password" type="password" name="password" class="form-control bg-light" required autocomplete="current-password" spellcheck="false">
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow-sm">Iniciar Sesión</button>
+                        </form>
+
+                        <div class="mt-4 text-center border-top pt-3">
+                            <p class="text-muted small mb-2">¿Aún no eres parte de la clínica?</p>
+                            <a href="{% url 'registro_cliente' %}" class="btn btn-outline-primary w-100 fw-bold shadow-sm">
+                                Regístrate Aquí
+                            </a>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

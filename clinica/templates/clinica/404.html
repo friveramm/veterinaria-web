@@ -1,0 +1,25 @@
+{% extends 'clinica/base_clientes.html' %}
+{% load static %}
+
+{% block title %}Página no encontrada - Mi Veterinaria{% endblock %}
+
+{% block content %}
+<div class="container my-5 py-5 text-center">
+    <div class="row justify-content-center align-items-center" style="min-height: 50vh;">
+        <div class="col-md-8 col-lg-6">
+            <div class="display-1 text-primary mb-4" style="font-size: 6rem;">¿?</div>
+            
+            <h1 class="display-4 fw-bold text-dark mb-3">Error 404</h1>
+            <h3 class="fw-light text-muted mb-4">Parece que esta página se fue a la veterinaria de la competencia…</h3>
+            
+            <p class="lead text-muted mb-5">
+                No pudimos encontrar la ruta que estás buscando. Puede que el enlace esté roto o la página haya cambiado de lugar.
+            </p>
+            
+            <a href="{% url 'index' %}" class="btn btn-primary btn-lg fw-bold px-5 shadow-sm rounded-pill">
+                Volver al Inicio
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

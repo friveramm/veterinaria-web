@@ -1,0 +1,72 @@
+{% extends 'clinica/base_staff.html' %} {% load static %}
+
+{% block title %}Ingreso Médico de Paciente{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            
+            <div class="card shadow border-0 bg-white">
+                <div class="card-header bg-dark-purple text-white p-4">
+                    <h4 class="mb-0 fw-bold">Ficha de Ingreso Médico</h4>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" data-enviar-una-vez novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="bg-light p-3 border border-primary rounded mb-4">
+                            <label for="input-rut" class="form-label text-primary small fw-bold">Buscar Dueño por RUT <span class="text-danger">*</span></label>
+                            
+                            <div class="position-relative">
+                                <input type="text" name="rut_dueno" id="input-rut" class="form-control border-primary" required placeholder="Ej: 12.345.678-K" data-url-buscar="{% url 'api_buscar_dueno' %}" autocomplete="off" spellcheck="false">
+                                
+                                <ul id="lista-resultados-dueno" class="list-group position-absolute w-100 shadow z-3 d-none" style="top: 100%; left: 0; margin-top: 4px; cursor: pointer;"></ul>
+                            </div>
+                            
+                            <small id="dueno-feedback" aria-live="polite" class="text-muted d-block mt-2">Teclea el RUT para buscar al cliente en nuestra base de datos.</small>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="campo-nombre" class="form-label text-muted small fw-bold">Nombre del Paciente <span class="text-danger">*</span></label>
+                                <input id="campo-nombre" type="text" name="nombre" class="form-control border-primary" required maxlength="50" autocomplete="off">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="campo-especie" class="form-label text-muted small fw-bold">Especie <span class="text-danger">*</span></label>
+                                <select id="campo-especie" name="especie" class="form-select border-primary" required>
+                                    <option value="" disabled selected>Selecciona…</option>
+                                    <option value="Canino">Perro (Canino)</option>
+                                    <option value="Felino">Gato (Felino)</option>
+                                    <option value="Exótico">Exótico / Otros</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="campo-fec-nac" class="form-label text-muted small fw-bold">Fecha de Nacimiento <span class="text-danger">*</span></label>
+                            <input id="campo-fec-nac" type="date" name="fec_nac" max="{% now 'Y-m-d' %}" class="form-control border-primary" required>
+                            <div id="fec-nac-feedback" class="invalid-feedback" aria-live="polite"></div>
+                            <small class="text-muted d-block mt-1">El sistema calculará automáticamente la edad exacta (años y meses) para su historial clínico.</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="campo-n-chip" class="form-label text-muted small fw-bold">Número de Microchip</label>
+                            <input id="campo-n-chip" type="text" name="n_chip" class="form-control border-primary" placeholder="Dejar en blanco si no aplica" maxlength="30" autocomplete="off">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm py-2 mt-2">Crear Ficha Médica</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'clinica/js/fecha_nacimiento.js' %}"></script>
+    <script src="{% static 'clinica/js/formulario.js' %}"></script>
+    <script src="{% static 'clinica/js/rut.js' %}"></script>
+    <script src="{% static 'clinica/js/verificar_dueno.js' %}"></script>
+{% endblock %}
