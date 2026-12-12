@@ -129,7 +129,7 @@ pip install -r requirements.txt
 
 ### 4. Configurar la base de datos
 
-Asegúrate de tener PostgreSQL ejecutándose localmente. Crea una base de datos y actualiza las credenciales correspondientes en `settings.py`.
+Asegúrate de tener PostgreSQL ejecutándose localmente y crea la base de datos `veterinaria_db`. Copia `.env.example` a `.env` y completa los valores (`SECRET_KEY`, `DB_PASSWORD`). Para desarrollo local agrega `DEBUG=True` y `ALLOWED_HOSTS=localhost,127.0.0.1`; sin ellos el proyecto arranca en modo seguro de producción (`DEBUG=False`).
 
 Luego aplica las migraciones:
 
@@ -143,10 +143,35 @@ python manage.py migrate
 Abre la consola de PostgreSQL y ejecuta la siguiente instrucción SQL para habilitar la numeración segura de fichas:
 
 ```sql
-CREATE SEQUENCE IF NOT EXISTS gestion_ficha_n_ficha_seq START WITH 1;
+CREATE SEQUENCE IF NOT EXISTS clinica_ficha_n_ficha_seq START WITH 1;
 ```
 
-### 6. Ejecutar el servidor
+### 6. Cargar los datos de demostración (opcional)
+
+Para probar todo el sistema de punta a punta sin crear registros a mano, carga las fixtures. Hazlo solo en una base de datos vacía: usan identificadores fijos y sobrescribirían registros existentes.
+
+```bash
+python manage.py loaddata catalogo_inicial horarios demo_clinico
+```
+
+Incluyen el catálogo (8 servicios, sucursal y cargos), 2 veterinarios con sus horarios, 4 clientes con 5 mascotas y sus fichas, 8 citas (6 pasadas ya atendidas y 2 futuras), 5 evaluaciones y la configuración de la portada (puntuación y enlace de Google, editables desde `/admin/`).
+
+Todos los usuarios de demostración comparten la contraseña `DemoClinica2026` (solo para desarrollo; no cargues estas fixtures en producción):
+
+| Usuario | Rol |
+|---|---|
+| `dr_carlos`, `dr_maría` | Veterinarios |
+| `diego_cliente`, `camila_cliente`, `tomas_cliente`, `valentina_cliente` | Clientes |
+
+### 7. Crear la cuenta de jefatura
+
+La cuenta de jefatura es un superusuario y se crea con tus propias credenciales (nunca se incluye en el repositorio):
+
+```bash
+python manage.py createsuperuser
+```
+
+### 8. Ejecutar el servidor
 
 ```bash
 python manage.py runserver
@@ -155,7 +180,51 @@ python manage.py runserver
 Una vez iniciado el servidor, podrás acceder a la aplicación desde:
 
 ```text
-http://127.0.0.1:8000/
+http://127.0.0.1:8000/Inicio
+```
+
+La raíz (`/`) redirige a la portada.
+
+---
+
+## Estructura del Proyecto
+
+Monolito modular en tres capas, con una sola aplicación Django:
+
+```text
+Presentación   templates/ + static/ (JS, CSS)  ->  views/
+Lógica         services/   reglas de negocio y escrituras
+Datos          repositories/ consultas  ->  models/  ->  PostgreSQL
+```
+
+```text
+clinica/
+├── views/         # Petición y respuesta, por rol: publico, clientes, veterinario, jefatura, api
+├── services/      # Reglas de negocio (registro, agendamiento, atención, profesionales, etc.)
+├── repositories/  # Consultas de lectura reutilizables
+├── models/        # Modelos por dominio
+├── utils/         # Funciones puras (RUT, nombres)
+├── decorators.py  # Control de acceso por rol y límite de peticiones
+├── templates/     # Plantillas base por rol y pantallas
+├── static/        # CSS y JavaScript por pantalla (más rut.js y montos.js compartidos)
+└── tests/         # Pruebas, incluida la que verifica las dependencias entre capas
+```
+
+Cada capa solo importa de la siguiente, y una prueba automática lo verifica. Las vistas no consultan la base de datos directamente: piden los datos a `repositories/` y delegan las reglas en `services/`.
+
+## Seguridad
+
+- Control de acceso por rol en cada vista y en las APIs, con datos filtrados por el usuario autorizado.
+- Límite de intentos por IP en el login, el registro y la API pública de validación (respuesta 429).
+- `DEBUG` desactivado por defecto, cookies seguras fuera de desarrollo, errores sin detalles internos y correlativos protegidos contra reservas simultáneas.
+- Integración continua (`.github/workflows/ci.yml`): pruebas, chequeos de Django y auditoría de dependencias con `pip-audit`.
+
+## Pruebas
+
+Las pruebas usan SQLite en memoria, por lo que no requieren PostgreSQL ni variables de entorno:
+
+```bash
+python manage.py test clinica --settings=config.settings_test
 ```
 
 ---
