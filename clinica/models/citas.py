@@ -1,141 +1,14 @@
-import uuid
-from django.db import models
-from django.core.exceptions import ValidationError
-from django.contrib.auth.models import User
+"""Agenda: horarios laborales, citas, detalle, entradas clínicas y evaluaciones."""
 import datetime
+import uuid
 
-# Create your models here.
+from django.core.exceptions import ValidationError
+from django.db import models
 
-# VALUE OBJECTS (Custom Fields para DDD)
+from .catalogos import Servicio, Sucursal
+from .mascotas import Mascota
+from .personas import Profesional
 
-class RutField(models.CharField):
-    # Campo para formato de RUT chileno
-    description = "RUT Chileno almacenado sin formato (ej: 12345678K)"
-
-    def __init__(self, *args, **kwargs):
-        kwargs['max_length'] = 10
-        super().__init__(*args, **kwargs)
-
-    def pre_save(self, model_instance, add):
-        value = getattr(model_instance, self.attname)
-        if value:
-            # Limpieza: eliminar puntos, guiones y espacios, pasar K a mayúscula
-            value = str(value).replace(".", "").replace("-", "").strip().upper()
-            setattr(model_instance, self.attname, value)
-        return value
-
-class FonoField(models.CharField):
-    # Campo para formato de teléfono chileno (+569)
-    description = "Teléfono con formato internacional (ej: +56912345678)"
-
-    def __init__(self, *args, **kwargs):
-        kwargs['max_length'] = 15
-        super().__init__(*args, **kwargs)
-
-# MODELOS DE LA BASE DE DATOS
-
-class Cargo(models.Model):
-    id_cargo = models.AutoField(primary_key=True)
-    descripcion = models.CharField(max_length=50)
-
-    def __str__(self):
-        return self.descripcion
-
-class Servicio(models.Model):
-    id_servicio = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    n_servicio = models.IntegerField(unique=True, help_text="Código correlativo del servicio")
-    descripcion = models.CharField(max_length=100)
-    monto = models.IntegerField()
-    divisa = models.CharField(max_length=3, default="CLP")
-    duracion_minutos = models.PositiveIntegerField(default=30, help_text="Duración estimada del procedimiento en minutos")
-
-    def __str__(self):
-        return f"{self.descripcion} ({self.monto} {self.divisa})"
-
-class Sucursal(models.Model):
-    id_sucursal = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    n_sucursal = models.IntegerField(unique=True)
-    descripcion = models.CharField(max_length=50)
-    # Una sucursal ofrece distintos servicios
-    servicios = models.ManyToManyField(Servicio, related_name="sucursales", blank=True)
-
-    def __str__(self):
-        return self.descripcion
-
-class Profesional(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="perfil_profesional")
-    id_profesional = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    rut = RutField(unique=True)
-    nombre = models.CharField(max_length=100)
-    cargo = models.ForeignKey(Cargo, on_delete=models.PROTECT, related_name="profesionales")
-    sucursal = models.ForeignKey(Sucursal, on_delete=models.PROTECT, related_name="profesionales")
-    servicios = models.ManyToManyField(Servicio, related_name="profesionales", blank=True, help_text="Servicios/Especialidades que el profesional puede realizar")
-
-    def __str__(self):
-        return self.nombre
-
-class Dueno(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="perfil_dueno")
-    id_dueno = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    rut = RutField(unique=True)
-    nombre = models.CharField(max_length=100)
-    direccion = models.CharField(max_length=100)
-    correo = models.EmailField(max_length=50, unique=True)
-    fono = FonoField()
-
-    def __str__(self):
-        return self.nombre
-
-class Enfermedad(models.Model):
-    id_enfermedad = models.AutoField(primary_key=True)
-    descripcion = models.CharField(max_length=100)
-
-    def __str__(self):
-        return self.descripcion
-
-class Mascota(models.Model):
-    id_mascota = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    nombre = models.CharField(max_length=50)
-    dueno = models.ForeignKey(Dueno, on_delete=models.CASCADE, related_name="mascotas")
-    n_chip = models.CharField(max_length=30, blank=True, null=True, unique=True)
-    fec_nac = models.DateField()
-    especie = models.CharField(max_length=50)
-    # Una mascota puede tener varias enfermedades y una enfermedad puede afectar a varias mascotas (relación muchos a muchos)
-    enfermedades = models.ManyToManyField(Enfermedad, related_name="mascotas", blank=True)
-
-    def __str__(self):
-        return f"{self.nombre} ({self.especie})"
-
-    # Cálculo dinámico de la edad
-    @property
-    def edad_calculada(self):
-        if not self.fec_nac:
-            return "Desconocida"
-            
-        hoy = datetime.date.today()
-        # Cálculo exacto considerando bisiestos y días del mes
-        anios = hoy.year - self.fec_nac.year - ((hoy.month, hoy.day) < (self.fec_nac.month, self.fec_nac.day))
-        meses = hoy.month - self.fec_nac.month - ((hoy.day) < (self.fec_nac.day))
-        
-        if meses < 0:
-            meses += 12
-            
-        if anios == 0:
-            if meses == 0:
-                return "Menos de 1 mes"
-            return f"{meses} mes{'es' if meses != 1 else ''}"
-        elif anios > 0 and meses == 0:
-            return f"{anios} año{'s' if anios != 1 else ''}"
-        else:
-            return f"{anios} año{'s' if anios != 1 else ''}, {meses} mes{'es' if meses != 1 else ''}"
-
-class Ficha(models.Model):
-    id_ficha = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    n_ficha = models.IntegerField(unique=True)
-    mascota = models.OneToOneField(Mascota, on_delete=models.CASCADE, related_name="ficha")
-
-    def __str__(self):
-        return f"Ficha N° {self.n_ficha} - {self.mascota.nombre}"
 
 class HorarioLaboral(models.Model):
     DIAS_SEMANA = [

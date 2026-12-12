@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Cargo, Servicio, Sucursal, Profesional, Dueno, Enfermedad, Mascota, Ficha, HorarioLaboral, Cita, DetalleCita, EntradaCita, Feedback
+from .models import ConfiguracionClinica, Cargo, Servicio, Sucursal, Profesional, Dueno, Enfermedad, Mascota, Ficha, HorarioLaboral, Cita, DetalleCita, EntradaCita, Feedback
 
 # Register your models here.
 
@@ -40,3 +40,11 @@ admin.site.register(HorarioLaboral)
 admin.site.register(DetalleCita)
 admin.site.register(EntradaCita)
 admin.site.register(Feedback)
+
+
+@admin.register(ConfiguracionClinica)
+class ConfiguracionClinicaAdmin(admin.ModelAdmin):
+    list_display = ('__str__', 'puntuacion_google')
+
+    def has_add_permission(self, request):
+        return not ConfiguracionClinica.objects.exists()  # fila única

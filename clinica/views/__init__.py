@@ -1,0 +1,25 @@
+"""Vistas de la app, agrupadas por área.
+
+Se reexportan aquí para que `clinica.urls` y `handler404` sigan usando `views.<nombre>`.
+"""
+from .api import (
+    api_buscar_dueno_por_rut, api_validar_datos_cliente, api_validar_datos_profesional, api_validar_mascota,
+    obtener_profesionales_por_servicio, obtener_servicios_por_sucursal,
+)
+from .clientes import agregar_mascota_cliente, historial_cliente, pagina_agendar, proximas_citas
+from .jefatura import administrar_profesional, dashboard_jefatura
+from .publico import error_404_view, index, redireccionar_por_rol, registro_cliente
+from .veterinario import (
+    agregar_mascota_veterinario, atender_cita, buscador_pacientes, dashboard_veterinario,
+    historial_clinico,
+)
+
+__all__ = [
+    'agregar_mascota_cliente', 'agregar_mascota_veterinario', 'administrar_profesional',
+    'api_buscar_dueno_por_rut', 'api_validar_datos_cliente', 'api_validar_datos_profesional',
+    'api_validar_mascota',
+    'atender_cita', 'buscador_pacientes', 'dashboard_jefatura', 'dashboard_veterinario',
+    'error_404_view', 'historial_clinico', 'historial_cliente', 'index',
+    'obtener_profesionales_por_servicio', 'obtener_servicios_por_sucursal', 'pagina_agendar',
+    'proximas_citas', 'redireccionar_por_rol', 'registro_cliente',
+]

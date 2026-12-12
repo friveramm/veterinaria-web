@@ -1,4 +1,6 @@
 from django.urls import path
+from django.views.generic import RedirectView
+
 from . import views
 
 urlpatterns = [
@@ -8,9 +10,12 @@ urlpatterns = [
     path('api/validar-profesional/', views.api_validar_datos_profesional, name='api_validar_profesional'),
     path('api/validar-cliente/', views.api_validar_datos_cliente, name='api_validar_cliente'),
     path('api/buscar-dueno/', views.api_buscar_dueno_por_rut, name='api_buscar_dueno'),
+    path('api/validar-mascota/', views.api_validar_mascota, name='api_validar_mascota'),
     
     # Público
-    path('', views.index, name='index'),
+    path('Inicio', views.index, name='index'),
+    path('', RedirectView.as_view(pattern_name='index', permanent=False)),
+    *[path(ruta, RedirectView.as_view(pattern_name='index', permanent=False)) for ruta in ('inicio', 'inicio/', 'Inicio/')],
     path('agendar/', views.pagina_agendar, name='pagina_agendar'),
     path('mis-atenciones/', views.historial_cliente, name='historial_cliente'),
     path('proximas-citas/', views.proximas_citas, name='proximas_citas'),
