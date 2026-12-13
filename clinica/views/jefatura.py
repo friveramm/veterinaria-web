@@ -5,12 +5,14 @@ from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import DatabaseError, IntegrityError
 from django.db.models import ProtectedError
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import formats, timezone
 
 from ..decorators import jefe_required
 from ..repositories import catalogos, personas
 from ..services import catalogo, profesionales
 from ..services.errores import ErrorDeNegocio, mensaje_de_validacion
+from ..services.horarios import MINIMO_MINUTOS_TURNO, version_de_horarios
 from ..services.metricas import metricas_dashboard
 
 
@@ -70,16 +72,33 @@ def dashboard_jefatura(request):
 
 @login_required
 @jefe_required
-def administrar_profesional(request, profesional_id=None):
+def gestion_profesionales(request):
+    return redirect(f"{reverse('dashboard_jefatura')}#equipo")
+
+
+@login_required
+@jefe_required
+def administrar_profesional(request, profesional_id=None, horario_id=None):
     """Alta y edición de profesionales, sus turnos semanales y su desvinculación."""
     profesional = None
     horarios = []
     total_horas = 0
+    horario_edicion = None
+    datos_horario = {}
+    error_horario = ''
 
     if profesional_id:
         profesional = personas.obtener_profesional_o_404(profesional_id)
         horarios = personas.horarios_de_profesional(profesional)
-        total_horas = profesionales.horas_semanales(horarios)
+        total_horas = profesionales.horas_semanales(turno for turno in horarios if turno.activo)
+        if horario_id:
+            horario_edicion = personas.obtener_horario_de_profesional_o_404(profesional, horario_id)
+            datos_horario = {
+                'sucursal_id': str(horario_edicion.sucursal_id),
+                'dia_semana': str(horario_edicion.dia_semana),
+                'hora_inicio': horario_edicion.hora_inicio.isoformat(),
+                'hora_fin': horario_edicion.hora_fin.isoformat(),
+            }
 
     if request.method == 'POST':
         action = request.POST.get('action')
@@ -116,19 +135,34 @@ def administrar_profesional(request, profesional_id=None):
             except IntegrityError:
                 messages.error(request, "No se pudo guardar al profesional. Verifica que el usuario y el RUT no estén repetidos y que el cargo y la sucursal existan.")
 
-        elif action == 'agregar_horario' and profesional:
+        elif action in {'agregar_horario', 'editar_horario'} and profesional:
+            if (action == 'editar_horario') != (horario_edicion is not None):
+                messages.error(request, "Selecciona el turno que quieres editar.")
+                return redirect('administrar_profesional', profesional_id=profesional_id)
+            datos_horario = {
+                'sucursal_id': request.POST.get('sucursal_horario', ''),
+                'dia_semana': request.POST.get('dia_semana', ''),
+                'hora_inicio': request.POST.get('hora_inicio', ''),
+                'hora_fin': request.POST.get('hora_fin', ''),
+            }
             try:
-                profesionales.agregar_horario(
-                    profesional,
-                    sucursal_id=request.POST.get('sucursal_horario'),
-                    dia_semana=int(request.POST.get('dia_semana')),
-                    hora_inicio=request.POST.get('hora_inicio'),
-                    hora_fin=request.POST.get('hora_fin'),
-                )
-                messages.success(request, "Bloque horario laboral añadido correctamente.")
+                if horario_edicion:
+                    profesionales.editar_horario(profesional, horario_id, **datos_horario)
+                    messages.success(request, "Turno actualizado.")
+                else:
+                    profesionales.agregar_horario(profesional, **datos_horario)
+                    messages.success(request, "Bloque horario laboral añadido correctamente.")
             except ErrorDeNegocio as e:
-                messages.error(request, str(e))
-            return redirect('administrar_profesional', profesional_id=profesional.id_profesional)
+                error_horario = str(e)
+            except ValidationError as e:
+                error_horario = mensaje_de_validacion(e)
+            except IntegrityError:
+                error_horario = "No se pudo guardar el turno. Comprueba si ya existe otro turno a esa hora."
+            else:
+                return redirect('administrar_profesional', profesional_id=profesional_id)
+            if not horario_edicion:
+                messages.error(request, error_horario)
+                return redirect('administrar_profesional', profesional_id=profesional_id)
 
         elif action == 'quitar_horario' and profesional:
             try:
@@ -150,6 +184,12 @@ def administrar_profesional(request, profesional_id=None):
         'profesional': profesional,
         'horarios': horarios,
         'total_horas': total_horas,
+        'semana': personas.semana_laboral(horarios),
+        'version_horaria': version_de_horarios(horarios),
+        'minimo_minutos_turno': MINIMO_MINUTOS_TURNO,
+        'horario_edicion': horario_edicion,
+        'datos_horario': datos_horario,
+        'error_horario': error_horario,
         'cargos': catalogos.listar_cargos(),
         'sucursales': catalogos.listar_sucursales(),
         'servicios': catalogos.listar_servicios(),

@@ -37,6 +37,23 @@ def horarios_de_profesional(profesional):
         profesional=profesional).select_related('sucursal').order_by('dia_semana', 'hora_inicio')
 
 
+def semana_laboral(horarios):
+    por_dia = {numero: [] for numero, _ in HorarioLaboral.DIAS_SEMANA}
+    for turno in horarios:
+        if turno.dia_semana in por_dia:
+            por_dia[turno.dia_semana].append(turno)
+    semana = []
+    for numero, nombre in HorarioLaboral.DIAS_SEMANA:
+        activos = [turno for turno in por_dia[numero] if turno.activo]
+        semana.append({'numero': numero, 'nombre': nombre, 'atiende': bool(activos),
+                       'turnos': activos or por_dia[numero]})
+    return semana
+
+
+def obtener_horario_de_profesional_o_404(profesional, horario_id):
+    return get_object_or_404(horarios_de_profesional(profesional), pk=horario_id)
+
+
 def profesionales_activos_por_servicio(servicio_id, sucursal_id):
     """Profesionales de la sucursal capacitados para el servicio y con acceso vigente."""
     return Profesional.objects.filter(

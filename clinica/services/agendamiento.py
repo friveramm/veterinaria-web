@@ -32,7 +32,7 @@ def agendar_cita(*, dueno, mascota_id, sucursal_id, servicio_id, profesional_id,
     with transaction.atomic():
         mascota = get_object_or_404(Mascota, id_mascota=mascota_id, dueno=dueno)
         sucursal = Sucursal.objects.get(id_sucursal=sucursal_id)
-        profesional = Profesional.objects.get(id_profesional=profesional_id)
+        profesional = Profesional.objects.select_for_update().get(id_profesional=profesional_id)
         servicio = Servicio.objects.get(id_servicio=servicio_id)
 
         cita = Cita(

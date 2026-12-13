@@ -200,3 +200,7 @@ a, button, .btn, input, select, textarea, label { touch-action: manipulation; }
 /* Paginación de servicios de la portada */
 .flecha-servicios { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.6rem; line-height: 1; padding: 0; }
 #servicios { scroll-margin-top: 5rem; }
+
+.estado-semana-laboral {
+    min-block-size: 1.5em;
+}

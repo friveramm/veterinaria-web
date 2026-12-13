@@ -4,10 +4,10 @@
 {% block title %}Administrar Personal Médico{% endblock %}
 
 {% block content %}
-    <div class="container my-5">
+    <div class="container py-4 py-lg-5">
         
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="text-primary fw-bold">
+        <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom pb-3 mb-4">
+            <h1 class="h2 text-primary fw-bold text-break mb-0">
                 {% if profesional %}
                     Editar Ficha de <span class="text-dark">{{ profesional.nombre }}</span>
                     {% if not profesional.user.is_active %}
@@ -16,28 +16,31 @@
                 {% else %}
                     Registrar Nuevo Profesional
                 {% endif %}
-            </h2>
-            <div>
+            </h1>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{% url 'dashboard_jefatura' %}#equipo" class="btn btn-outline-secondary btn-sm fw-semibold">Volver al equipo</a>
                 {% if profesional and profesional.user.is_active %}
-                    <form method="POST" class="d-inline" onsubmit="return confirm('ATENCIÓN: ¿Estás seguro de desvincular a este profesional? Se revocará su acceso al sistema y se borrarán sus turnos futuros.');">
+                    <form method="POST" action="{% url 'administrar_profesional' profesional.pk %}" class="m-0" onsubmit="return confirm('ATENCIÓN: ¿Estás seguro de desvincular a este profesional? Se revocará su acceso al sistema y se borrarán sus turnos futuros.');">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="dar_de_baja">
-                        <button type="submit" class="btn btn-danger me-2 fw-bold shadow-sm">Desvincular Empleado</button>
+                        <button type="submit" class="btn btn-outline-danger btn-sm fw-semibold">Desvincular profesional</button>
                     </form>
                 {% endif %}
-                <a href="{% url 'dashboard_jefatura' %}" class="btn btn-outline-primary fw-bold shadow-sm">Volver al Panel</a>
             </div>
-        </div>
+        </header>
 
-        <div class="row g-4">
-            <div class="col-md-6">
-                <div class="card shadow border-0 bg-white h-100 overflow-hidden">
-                    <div class="card-header bg-dark-purple text-white p-3">
-                        <h5 class="mb-0 fw-bold">Datos del Profesional</h5>
-                    </div>
-                    <div class="card-body p-4 bg-light">
-                        <form method="POST" id="form-maestro" class="bg-white p-4 rounded shadow-sm border" 
-                                data-url-validacion="{% url 'api_validar_profesional' %}" 
+        <div class="row g-4 align-items-start">
+            {% if profesional %}
+                <div class="col-xl-7">
+                    {% include 'clinica/_cronograma_turnos.html' %}
+                </div>
+            {% endif %}
+            <div class="{% if profesional %}col-xl-5{% else %}col-lg-8{% endif %}">
+                <section class="card bg-white" aria-labelledby="titulo-datos-profesional">
+                    <div class="card-body p-3 p-lg-4">
+                        <h2 id="titulo-datos-profesional" class="h5 fw-bold text-primary mb-3">Datos del profesional</h2>
+                        <form method="POST"{% if profesional %} action="{% url 'administrar_profesional' profesional.pk %}"{% endif %} id="form-maestro"
+                                novalidate data-enviar-una-vez data-validar-en-vivo data-url-validacion="{% url 'api_validar_profesional' %}"
                                 data-prof-id="{{ profesional.id_profesional|default:'' }}">
                             {% csrf_token %}
                             <input type="hidden" name="action" value="guardar_profesional">
@@ -47,7 +50,7 @@
                                     <div class="col-6">
                                         <label for="input-username" class="form-label text-muted small fw-bold">Usuario</label>
                                         <input type="text" id="input-username" name="username" class="form-control border-primary" required autocomplete="off" spellcheck="false">
-                                        <small id="username-feedback" aria-live="polite" class="text-danger d-none fw-bold mt-1">Este usuario ya existe.</small>
+                                        <div id="username-feedback" aria-live="polite" class="invalid-feedback"></div>
                                     </div>
                                     <div class="col-6">
                                         <label for="campo-password" class="form-label text-muted small fw-bold">Contraseña</label>
@@ -56,15 +59,22 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="input-email" class="form-label text-muted small fw-bold">Correo Electrónico</label>
-                                    <input type="email" id="input-email" name="email" class="form-control border-primary" required placeholder="ejemplo@clinica.cl" autocomplete="off" spellcheck="false">
-                                    <small id="email-feedback" aria-live="polite" class="text-danger d-none fw-bold mt-1">Ingresa un formato de correo válido.</small>
+                                    <input type="email" id="input-email" name="email" class="form-control border-primary" required maxlength="254" placeholder="ejemplo@clinica.cl" autocomplete="email" spellcheck="false" aria-describedby="email-feedback">
+                                    <div id="email-feedback" aria-live="polite" class="invalid-feedback"></div>
                                 </div>
                             {% endif %}
 
                             <div class="mb-3">
-                                <label for="input-rut" class="form-label text-muted small fw-bold">RUT</label>
-                                <input type="text" id="input-rut" name="rut" value="{{ profesional.rut|default:'' }}" class="form-control border-primary" required placeholder="Ej: 12.345.678-K" maxlength="12" autocomplete="off" spellcheck="false">
-                                <small id="rut-feedback" aria-live="polite" class="text-danger d-none fw-bold">RUT inválido.</small>
+                                {% if profesional %}
+                                    <label for="rut-profesional" class="form-label text-muted small fw-bold">RUT</label>
+                                    <input type="text" id="rut-profesional" value="{{ profesional.rut }}" class="form-control bg-light"
+                                           readonly aria-describedby="rut-profesional-ayuda">
+                                    <small id="rut-profesional-ayuda" class="text-muted">El RUT se fija al registrar al profesional.</small>
+                                {% else %}
+                                    <label for="input-rut" class="form-label text-muted small fw-bold">RUT</label>
+                                    <input type="text" id="input-rut" name="rut" class="form-control border-primary" required placeholder="Ej: 12.345.678-K" maxlength="12" autocomplete="off" spellcheck="false">
+                                    <div id="rut-feedback" aria-live="polite" class="invalid-feedback"></div>
+                                {% endif %}
                             </div>
                             
                             <div class="row g-3 mb-3">
@@ -111,92 +121,15 @@
                                         </div>
                                     {% endfor %}
                                 </div>
-                                <small id="error-servicios" class="text-danger d-none fw-bold mt-1">Debes seleccionar al menos una especialidad.</small>
+                                <small id="error-servicios" class="text-danger fw-bold mt-1" role="status" hidden>Selecciona al menos una especialidad.</small>
                             </div>
 
-                            <button type="submit" id="btn-guardar-maestro" class="btn btn-primary w-100 fw-bold shadow-sm">{% if profesional %}Guardar Cambios{% else %}Registrar Profesional{% endif %}</button>
+                            <button type="submit" id="btn-guardar-maestro" class="btn btn-primary fw-semibold">{% if profesional %}Guardar datos del profesional{% else %}Registrar profesional{% endif %}</button>
                         </form>
                     </div>
-                </div>
+                </section>
             </div>
 
-            <div class="col-md-6">
-                {% if profesional %}
-                    <div class="card shadow border-0 bg-white mb-4 overflow-hidden">
-                        <div class="card-header bg-dark-purple text-white p-3">
-                            <h5 class="mb-0 fw-bold">Ingresar Bloque Horario</h5>
-                        </div>
-                        <div class="card-body p-4 bg-light">
-                            <form method="POST" class="bg-white p-4 rounded shadow-sm border">
-                                {% csrf_token %}
-                                <input type="hidden" name="action" value="agregar_horario">
-                                
-                                <div class="mb-3">
-                                    <label for="campo-sucursal-horario" class="form-label text-muted small fw-bold">Sucursal del Turno</label>
-                                    <select id="campo-sucursal-horario" class="form-select border-primary" name="sucursal_horario" required>
-                                        {% for s in sucursales %}<option value="{{ s.id_sucursal }}">{{ s.descripcion }}</option>{% endfor %}
-                                    </select>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="campo-dia-semana" class="form-label text-muted small fw-bold">Día de la Semana</label>
-                                    <select id="campo-dia-semana" class="form-select border-primary" name="dia_semana" required>
-                                        {% for num, texto in dias_semana %}<option value="{{ num }}">{{ texto }}</option>{% endfor %}
-                                    </select>
-                                </div>
-
-                                <div class="row g-3 mb-4">
-                                    <div class="col-6">
-                                        <label for="campo-hora-inicio" class="form-label text-muted small fw-bold">Hora Inicio</label>
-                                        <input id="campo-hora-inicio" type="time" name="hora_inicio" class="form-control border-primary" required>
-                                    </div>
-                                    <div class="col-6">
-                                        <label for="campo-hora-fin" class="form-label text-muted small fw-bold">Hora Fin</label>
-                                        <input id="campo-hora-fin" type="time" name="hora_fin" class="form-control border-primary" required>
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm">Registrar Bloque de Trabajo</button>
-                            </form>
-                        </div>
-                    </div>
-
-                    <div class="card shadow border-0 bg-white overflow-hidden">
-                        <div class="card-header bg-dark-purple text-white p-3 d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0 fw-bold">Cronograma de Turnos Activos</h5>
-                            <span class="badge {% if total_horas > 44 %}bg-danger{% else %}bg-primary border border-light{% endif %} fs-6 shadow-sm" title="Límite legal actual en Chile: 44 horas">
-                                Total Semanal: {{ total_horas|floatformat:1 }} hrs
-                            </span>
-                        </div>
-                        
-                        <div class="card-body p-0">
-                            <ul class="list-group list-group-flush">
-                                {% for h in horarios %}
-                                    <li class="list-group-item d-flex justify-content-between align-items-center p-3 border-bottom">
-                                        <div>
-                                            <strong class="text-dark">{{ h.get_dia_semana_display }}</strong>: <span class="text-muted">{{ h.hora_inicio|time:"H:i" }} a {{ h.hora_fin|time:"H:i" }}</span> 
-                                            <span class="badge bg-light text-primary border border-primary ms-2">{{ h.sucursal.descripcion }}</span>
-                                        </div>
-                                        
-                                        <form method="POST" class="m-0 p-0" onsubmit="return confirm('¿Confirmas que deseas eliminar este turno de la agenda?');">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="action" value="quitar_horario">
-                                            <input type="hidden" name="horario_id" value="{{ h.id_horario }}">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2 fw-bold shadow-sm">&times; Quitar</button>
-                                        </form>
-                                    </li>
-                                {% empty %}
-                                    <li class="list-group-item text-muted text-center py-4 bg-light">Este profesional no registra bloques horarios asignados aún.</li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    </div>
-                {% else %}
-                    <div class="alert alert-light shadow-sm text-center border py-5 text-muted mt-4">
-                        Primero debes registrar los datos esenciales del profesional en el panel izquierdo para poder configurar sus turnos y agendas clínicas.
-                    </div>
-                {% endif %}
-            </div>
         </div>
 
     </div>
@@ -204,6 +137,7 @@
 
 {% block extra_js %}
     <script src="{% static 'clinica/js/rut.js' %}"></script>
-    <script src="{% static 'clinica/js/validar_rut.js' %}"></script>
-    <script src="{% static 'clinica/js/form_profesional.js' %}"></script>
+    <script src="{% static 'clinica/js/form_profesional.js' %}?v=3"></script>
+    <script src="{% static 'clinica/js/formulario.js' %}?v=5"></script>
+    <script src="{% static 'clinica/js/horario_semanal.js' %}?v=3"></script>
 {% endblock %}

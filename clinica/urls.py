@@ -32,8 +32,13 @@ urlpatterns = [
 
     # Intranet de Jefatura / Administración
     path('intranet/jefatura/', views.dashboard_jefatura, name='dashboard_jefatura'),
+    path('intranet/jefatura/profesional/', views.gestion_profesionales, name='gestion_profesionales'),
     path('intranet/jefatura/profesional/nuevo/', views.administrar_profesional, name='crear_profesional'),
     path('intranet/jefatura/profesional/<uuid:profesional_id>/', views.administrar_profesional, name='administrar_profesional'),
+    path('intranet/jefatura/profesional/<uuid:profesional_id>/horarios/<uuid:horario_id>/editar/',
+         views.administrar_profesional, name='editar_horario_profesional'),
+    path('intranet/jefatura/profesional/<uuid:profesional_id>/horarios/guardar/',
+         views.guardar_turnos_profesional, name='guardar_turnos_profesional'),
 
     path('intranet/router/', views.redireccionar_por_rol, name='redireccionar_por_rol'),
 

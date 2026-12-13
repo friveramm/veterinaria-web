@@ -1,60 +1,100 @@
-// Comportamiento común de los formularios marcados con data-enviar-una-vez:
-//  - muestra los errores en línea, junto a cada campo, y enfoca el primero (sin burbujas nativas que tapen el contenido);
-//  - evita enviar dos veces el mismo formulario (doble clic) desactivando el botón al enviar.
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('form[data-enviar-una-vez]').forEach(function (form) {
-        form.noValidate = true;  // las validaciones las presenta este script, en línea
+// Validación en línea y protección contra envíos repetidos para los formularios marcados.
+const ValidacionFormulario = (() => {
+    let siguienteAviso = 0;
 
-        function retroalimentacion(control) {
-            let aviso = control.parentElement.querySelector('.invalid-feedback');
-            if (!aviso) {
-                aviso = document.createElement('div');
-                aviso.className = 'invalid-feedback';
-                aviso.setAttribute('aria-live', 'polite');
-                control.insertAdjacentElement('afterend', aviso);
+    function retroalimentacion(control) {
+        let aviso = control.parentElement.querySelector('.invalid-feedback');
+        if (!aviso) {
+            aviso = document.createElement('div');
+            aviso.className = 'invalid-feedback';
+            aviso.setAttribute('aria-live', 'polite');
+            control.insertAdjacentElement('afterend', aviso);
+        }
+        aviso.id ||= control.id ? `${control.id}-validacion` : `aviso-validacion-${++siguienteAviso}`;
+        const referencias = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (!referencias.includes(aviso.id)) control.setAttribute('aria-describedby', [...referencias, aviso.id].join(' '));
+        return aviso;
+    }
+
+    function actualizarCampo(control) {
+        if (!control.willValidate) return true;
+        const valido = control.validity.valid;
+        control.classList.toggle('is-invalid', !valido);
+        control.setAttribute('aria-invalid', String(!valido));
+        const aviso = valido ? control.parentElement.querySelector('.invalid-feedback') : retroalimentacion(control);
+        if (aviso) {
+            let mensaje = control.validationMessage;
+            if (control.form?.hasAttribute('data-validar-en-vivo') && !control.validity.customError) {
+                if (control.validity.valueMissing) {
+                    mensaje = control.dataset.errorRequerido || (control.tagName === 'SELECT' ? 'Selecciona una opción.' : 'Completa este campo.');
+                }
+                if ((control.validity.typeMismatch || control.validity.patternMismatch) && control.type === 'email') {
+                    mensaje = 'Ingresa un correo electrónico válido.';
+                }
+                if (control.validity.badInput && control.type === 'time') mensaje = 'Ingresa una hora válida.';
             }
-            return aviso;
+            aviso.textContent = valido ? '' : mensaje;
+        }
+        return valido;
+    }
+
+    function primerCampoInvalido(formulario) {
+        const invalidos = [...formulario.elements].filter(control => control.willValidate && !control.validity.valid);
+        invalidos.forEach(actualizarCampo);
+        return invalidos[0];
+    }
+
+    function errorFormatoCorreo(campo) {
+        if (!campo.value) return '';
+        const [usuario, dominio] = campo.value.split('@');
+        if (campo.validity.typeMismatch || !dominio?.includes('.') || usuario.split('.').some(parte => !parte)) {
+            return 'Ingresa un correo electrónico válido.';
+        }
+        return '';
+    }
+
+    return {actualizarCampo, primerCampoInvalido, errorFormatoCorreo};
+})();
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('form[data-enviar-una-vez]').forEach(function (formulario) {
+        formulario.noValidate = true;
+        const enVivo = formulario.hasAttribute('data-validar-en-vivo');
+
+        function actualizar(evento) {
+            const control = evento.target;
+            if (enVivo || control.classList.contains('is-invalid')) ValidacionFormulario.actualizarCampo(control);
         }
 
-        function mostrarError(control) {
-            control.classList.add('is-invalid');
-            control.setAttribute('aria-invalid', 'true');
-            retroalimentacion(control).textContent = control.validationMessage;
-        }
+        formulario.addEventListener('input', actualizar);
+        formulario.addEventListener('change', actualizar);
+        if (enVivo) formulario.addEventListener('focusout', actualizar);
 
-        function limpiarSiEsValido(control) {
-            if (!control.willValidate || !control.checkValidity()) return;
-            control.classList.remove('is-invalid');
-            control.setAttribute('aria-invalid', 'false');
-            const aviso = control.parentElement.querySelector('.invalid-feedback');
-            if (aviso) aviso.textContent = '';
-        }
-
-        form.addEventListener('input', e => limpiarSiEsValido(e.target));
-        form.addEventListener('change', e => limpiarSiEsValido(e.target));
-
-        form.addEventListener('submit', function (e) {
-            const invalidos = Array.from(form.elements).filter(el => el.willValidate && !el.checkValidity());
-            if (invalidos.length) {
-                e.preventDefault();
-                invalidos.forEach(mostrarError);
-                invalidos[0].focus();
+        formulario.addEventListener('submit', function (evento) {
+            if (evento.defaultPrevented) return;
+            const invalido = ValidacionFormulario.primerCampoInvalido(formulario);
+            if (invalido) {
+                evento.preventDefault();
+                invalido.focus();
                 return;
             }
-            const boton = form.querySelector('button[type="submit"]');
+            const boton = formulario.querySelector('button[type="submit"]');
             if (!boton) return;
-            if (boton.dataset.enviando === '1') { e.preventDefault(); return; }
+            if (boton.dataset.enviando === '1') {
+                evento.preventDefault();
+                return;
+            }
             boton.dataset.enviando = '1';
             boton.setAttribute('aria-disabled', 'true');
             boton.textContent = boton.dataset.textoEnviando || 'Enviando…';
         });
     });
 
-    // Al volver con el botón "atrás" el formulario debe estar utilizable de nuevo
-    window.addEventListener('pageshow', function (e) {
-        if (!e.persisted) return;
-        document.querySelectorAll('form[data-enviar-una-vez] button[type="submit"]').forEach(function (b) {
-            b.dataset.enviando = '0'; b.removeAttribute('aria-disabled');
+    window.addEventListener('pageshow', function (evento) {
+        if (!evento.persisted) return;
+        document.querySelectorAll('form[data-enviar-una-vez] button[type="submit"]').forEach(boton => {
+            boton.dataset.enviando = '0';
+            boton.removeAttribute('aria-disabled');
         });
     });
 });

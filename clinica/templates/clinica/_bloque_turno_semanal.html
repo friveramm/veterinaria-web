@@ -1,0 +1,29 @@
+<div class="row g-2 align-items-start mb-3" data-bloque-turno data-turno-id="{{ turno.pk|default:'' }}">
+    <div class="col-sm">
+        <label class="d-block small fw-semibold">
+            Sucursal
+            <select class="form-select mt-1" data-sucursal required>
+                {% for sucursal in sucursales %}
+                    <option value="{{ sucursal.pk }}"{% if turno.sucursal_id == sucursal.pk or not turno and profesional.sucursal_id == sucursal.pk %} selected{% endif %}>{{ sucursal.descripcion }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </div>
+    <div class="col-6 col-sm">
+        <label class="d-block small fw-semibold">
+            Inicio
+            <input type="time" class="form-control mt-1" data-inicio value="{{ turno.hora_inicio|time:'H:i:s' }}"
+                   data-error-requerido="Selecciona la hora de inicio." required step="any">
+        </label>
+    </div>
+    <div class="col-6 col-sm">
+        <label class="d-block small fw-semibold">
+            Término
+            <input type="time" class="form-control mt-1" data-termino value="{{ turno.hora_fin|time:'H:i:s' }}"
+                   data-error-requerido="Selecciona la hora de término." required step="any"{% if not turno.hora_inicio %} disabled{% endif %}>
+        </label>
+    </div>
+    <div class="col-12 col-sm-auto pt-sm-4" data-accion-quitar hidden>
+        <button type="button" class="btn btn-outline-danger btn-sm" data-quitar-bloque>Quitar bloque</button>
+    </div>
+</div>

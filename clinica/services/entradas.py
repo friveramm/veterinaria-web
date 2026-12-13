@@ -1,5 +1,13 @@
 """Validación de entradas en el servidor, previa a escribir en la base de datos."""
+from django.core.validators import EmailValidator
+
 from .errores import ErrorDeNegocio
+
+
+def validar_correo(correo):
+    correo = (correo or '').strip()
+    EmailValidator(message='Ingresa un correo electrónico válido.', allowlist=[])(correo)
+    return correo
 
 
 def validar_longitudes(modelo, **valores):

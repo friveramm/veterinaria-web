@@ -1,231 +1,123 @@
 document.addEventListener('DOMContentLoaded', function () {
+    const formulario = document.getElementById('form-maestro');
+    if (!formulario) return;
 
-    const formMaestro = document.getElementById('form-maestro');
-    const urlValidacion = formMaestro ? formMaestro.getAttribute('data-url-validacion') : '';
-    const profId = formMaestro ? formMaestro.getAttribute('data-prof-id') : '';
+    const {username, rut, email, primer_nombre: nombre, primer_apellido: apellido, cargo} = formulario.elements;
+    const url = formulario.dataset.urlValidacion;
+    const cajaServicios = document.getElementById('caja-servicios');
+    const seccionServicios = document.getElementById('seccion-especialidades');
+    const errorServicios = document.getElementById('error-servicios');
+    const servicios = [...cajaServicios.querySelectorAll('input[name="servicios"]')];
+    let verificando = false;
 
-    // 1. FILTRO Y VALIDACIÓN ASÍNCRONA DE USERNAME EN TIEMPO REAL (AJAX)
-    const inputUsername = document.getElementById('input-username');
-    const feedbackUsername = document.getElementById('username-feedback');
-    let timeoutUsername;
-
-    if (inputUsername) {
-        inputUsername.addEventListener('input', function () {
-            this.value = this.value.toLowerCase().replace(/\s+/g, '');
-            clearTimeout(timeoutUsername);
-
-            // Solo consultar si tiene al menos 3 caracteres
-            if (this.value.length > 2 && urlValidacion) {
-                timeoutUsername = setTimeout(() => {
-                    fetch(`${urlValidacion}?username=${this.value}`)
-                        .then(r => r.json())
-                        .then(data => {
-                            if (data.username_usado) {
-                                this.classList.remove('is-valid');
-                                this.classList.add('is-invalid');
-                                this.setAttribute('data-error-api', 'true');
-                                if (feedbackUsername) {
-                                    feedbackUsername.textContent = 'Este usuario ya está en uso en el sistema.';
-                                    feedbackUsername.classList.remove('d-none');
-                                }
-                            } else {
-                                this.removeAttribute('data-error-api');
-                                this.classList.remove('is-invalid');
-                                this.classList.add('is-valid');
-                                if (feedbackUsername) feedbackUsername.classList.add('d-none');
-                            }
-                        });
-                }, 500); // 500ms de retraso para no saturar BD
-            } else if (this.value.length === 0) {
-                this.classList.remove('is-valid');
-                this.classList.add('is-invalid');
-                if (feedbackUsername) feedbackUsername.classList.add('d-none');
-            }
-        });
+    function obligatorioSinEspacios(campo) {
+        campo.setCustomValidity(campo.value && !campo.value.trim() ? 'Completa este campo.' : '');
     }
 
-    // 2. VALIDACIÓN ASÍNCRONA DE RUT EN TIEMPO REAL (AJAX)
-    const inputRut = document.getElementById('input-rut');
-    const feedbackRut = document.getElementById('rut-feedback');
-    let timeoutRut;
-
-    if (inputRut && urlValidacion) {
-        inputRut.addEventListener('input', function () {
-            clearTimeout(timeoutRut);
-
-            if (this.value.length >= 8) {
-                timeoutRut = setTimeout(() => {
-                    fetch(`${urlValidacion}?rut=${this.value}&exclude_id=${profId}`)
-                        .then(r => r.json())
-                        .then(data => {
-                            if (data.rut_usado) {
-                                this.classList.remove('is-valid');
-                                this.classList.add('is-invalid');
-                                this.setAttribute('data-error-api', 'true');
-                                if (feedbackRut) {
-                                    feedbackRut.textContent = `Error: RUT ya registrado a nombre de ${data.rut_dueno}`;
-                                    feedbackRut.classList.remove('d-none');
-                                }
-                            } else {
-                                this.removeAttribute('data-error-api');
-                                // Si no está duplicado, restauramos el mensaje original por si falla la matemática
-                                if (feedbackRut) feedbackRut.textContent = 'RUT inválido.';
-                            }
-                        });
-                }, 500);
-            }
-        });
+    for (const campo of [nombre, apellido]) {
+        campo.addEventListener('input', () => obligatorioSinEspacios(campo));
     }
 
-    // 3. VALIDACIÓN DE CORREO EN TIEMPO REAL
-    const inputEmail = document.getElementById('input-email');
-    const feedbackEmail = document.getElementById('email-feedback');
-    if (inputEmail) {
-        function validarEmailReactivo() {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (inputEmail.value.trim().length > 0) {
-                if (emailRegex.test(inputEmail.value)) {
-                    inputEmail.classList.remove('is-invalid');
-                    inputEmail.classList.add('is-valid');
-                    if (feedbackEmail) feedbackEmail.classList.add('d-none');
-                } else {
-                    inputEmail.classList.remove('is-valid');
-                    inputEmail.classList.add('is-invalid');
-                    if (feedbackEmail) feedbackEmail.classList.remove('d-none');
-                }
-            } else {
-                inputEmail.classList.remove('is-valid');
-                inputEmail.classList.add('is-invalid');
-                if (feedbackEmail) feedbackEmail.classList.add('d-none');
-            }
-        }
-        inputEmail.addEventListener('input', validarEmailReactivo);
-        inputEmail.addEventListener('blur', validarEmailReactivo);
+    function validarCorreo() {
+        if (email) email.setCustomValidity(ValidacionFormulario.errorFormatoCorreo(email));
     }
 
-    // 4. PROTECCIÓN Y LÍMITE DE CARACTERES EN LOS NOMBRES
-    const inputPrimerNombre = document.querySelector('input[name="primer_nombre"]');
-    const inputSegundoNombre = document.querySelector('input[name="segundo_nombre"]');
-    const inputPrimerApellido = document.querySelector('input[name="primer_apellido"]');
-    const inputSegundoApellido = document.querySelector('input[name="segundo_apellido"]');
+    for (const evento of ['input', 'change', 'focusout']) email?.addEventListener(evento, validarCorreo);
 
-    const nameInputs = [inputPrimerNombre, inputSegundoNombre, inputPrimerApellido, inputSegundoApellido];
-
-    nameInputs.forEach(input => {
-        if (input) {
-            input.addEventListener('input', function () {
-                if (this.value.length > 24) {
-                    this.value = this.value.slice(0, 24);
-                }
-            });
-        }
-    });
-
-    // 5. COMPORTAMIENTO GENERAL DE CAMPOS OBLIGATORIOS
-    if (formMaestro) {
-        const requiredInputs = formMaestro.querySelectorAll('[required]');
-        requiredInputs.forEach(input => {
-            input.addEventListener('input', function () {
-                // Excluimos los campos que tienen validaciones especiales y asíncronas
-                if (this.type !== 'email' && this.id !== 'input-username' && this.id !== 'input-rut') {
-                    if (this.value.trim().length === 0) {
-                        this.classList.add('is-invalid');
-                    } else {
-                        this.classList.remove('is-invalid');
-                    }
-                }
-            });
-
-            input.addEventListener('blur', function () {
-                if (this.type !== 'email' && this.id !== 'input-username' && this.id !== 'input-rut') {
-                    if (this.value.trim().length === 0) {
-                        this.classList.add('is-invalid');
-                    }
-                }
-            });
-
-            input.addEventListener('invalid', function () {
-                this.classList.add('is-invalid');
-            });
-        });
+    function validarEspecialidades() {
+        const requisitos = !seccionServicios.hidden && servicios.length > 0;
+        const faltan = requisitos && !servicios.some(servicio => servicio.checked);
+        cajaServicios.classList.toggle('border-danger', faltan);
+        errorServicios.hidden = !faltan;
+        return !faltan;
     }
-
-    // 6. LÓGICA DINÁMICA DE CARGOS Y ESPECIALIDADES
-    const selectCargo = document.getElementById('select-cargo');
-    const seccionEspecialidades = document.getElementById('seccion-especialidades');
-    const checkboxes = document.querySelectorAll('.check-servicio');
 
     function alternarEspecialidades() {
-        if (!selectCargo || !seccionEspecialidades) return;
-        const cargoSeleccionado = selectCargo.options[selectCargo.selectedIndex].text.toLowerCase();
-        if (cargoSeleccionado.includes('recepcionista') || cargoSeleccionado.includes('administrador')) {
-            seccionEspecialidades.style.display = 'none';
-            checkboxes.forEach(chk => chk.checked = false);
-        } else {
-            seccionEspecialidades.style.display = 'block';
-        }
+        const tipo = cargo.selectedOptions[0]?.textContent.toLowerCase() || '';
+        seccionServicios.hidden = tipo.includes('recepcionista') || tipo.includes('administrador');
+        if (seccionServicios.hidden) servicios.forEach(servicio => { servicio.checked = false; });
     }
 
-    if (selectCargo) {
-        selectCargo.addEventListener('change', alternarEspecialidades);
+    alternarEspecialidades();
+    cargo.addEventListener('change', function () {
         alternarEspecialidades();
-    }
+        validarEspecialidades();
+    });
+    cajaServicios.addEventListener('change', validarEspecialidades);
 
-    // 7. BLOQUEO FINAL ANTES DEL ENVÍO
-    if (formMaestro) {
-        formMaestro.addEventListener('submit', function (e) {
-            let tieneErrores = false;
+    function verificarDuplicados(campo, preparar, campoRespuesta, mensaje) {
+        if (!campo) return () => null;
+        let espera;
+        let consultado;
+        let consulta;
 
-            if (inputPrimerNombre && inputPrimerNombre.value.trim() === '') {
-                inputPrimerNombre.classList.add('is-invalid');
-                tieneErrores = true;
-            }
+        function revisar() {
+            clearTimeout(espera);
+            const valor = campo.value;
+            if (!valor || !campo.validity.valid || !url) return null;
+            if (consultado === valor) return consulta;
+            consultado = valor;
 
-            if (inputPrimerApellido && inputPrimerApellido.value.trim() === '') {
-                inputPrimerApellido.classList.add('is-invalid');
-                tieneErrores = true;
-            }
+            const endpoint = new URL(url, window.location.origin);
+            endpoint.searchParams.set(campo.name, valor);
+            consulta = fetch(endpoint)
+                .then(respuesta => respuesta.ok ? respuesta.json() : null)
+                .then(resultado => {
+                    if (!resultado || campo.value !== valor || consultado !== valor) return;
+                    campo.setCustomValidity(resultado[campoRespuesta] ? mensaje : '');
+                    ValidacionFormulario.actualizarCampo(campo);
+                })
+                .catch(() => {})
+                .finally(() => {
+                    if (consultado === valor) consulta = null;
+                });
+            return consulta;
+        }
 
-            if (seccionEspecialidades && seccionEspecialidades.style.display !== 'none') {
-                const errorServicios = document.getElementById('error-servicios');
-                let alMenosUnoMarcado = false;
-                checkboxes.forEach(chk => { if (chk.checked) alMenosUnoMarcado = true; });
-
-                if (!alMenosUnoMarcado && checkboxes.length > 0) {
-                    errorServicios.classList.remove('d-none');
-                    document.getElementById('caja-servicios').classList.add('border-danger');
-                    tieneErrores = true;
-                } else {
-                    errorServicios.classList.add('d-none');
-                    document.getElementById('caja-servicios').classList.remove('border-danger');
-                }
-            }
-
-            if (inputRut && (inputRut.classList.contains('is-invalid') || inputRut.hasAttribute('data-error-api'))) {
-                inputRut.focus();
-                tieneErrores = true;
-            }
-
-            if (inputUsername && (inputUsername.classList.contains('is-invalid') || inputUsername.hasAttribute('data-error-api'))) {
-                inputUsername.focus();
-                tieneErrores = true;
-            }
-
-            if (inputEmail && inputEmail.classList.contains('is-invalid')) {
-                inputEmail.focus();
-                tieneErrores = true;
-            }
-
-            if (tieneErrores) {
-                e.preventDefault();
-                return;
-            }
-
-            const btnGuardar = document.getElementById('btn-guardar-maestro');
-            if (btnGuardar) {
-                btnGuardar.disabled = true;
-                btnGuardar.innerHTML = 'Procesando y guardando...';
-            }
+        campo.addEventListener('input', function () {
+            clearTimeout(espera);
+            consultado = null;
+            consulta = null;
+            preparar(campo);
+            espera = setTimeout(revisar, 350);
         });
+        campo.addEventListener('focusout', revisar);
+        return revisar;
     }
+
+    const verificarUsuario = verificarDuplicados(username, campo => {
+        campo.value = campo.value.toLowerCase().replace(/\s+/g, '');
+        campo.setCustomValidity('');
+    }, 'username_usado', 'Este usuario ya está en uso.');
+
+    const verificarRut = verificarDuplicados(rut, campo => {
+        campo.value = RutUtil.formatear(campo.value.toUpperCase().replace(/[^0-9K]/g, ''));
+        campo.setCustomValidity(campo.value && !RutUtil.validar(campo.value) ? 'Ingresa un RUT válido.' : '');
+    }, 'rut_usado', 'Este RUT ya está registrado.');
+
+    formulario.addEventListener('submit', function (evento) {
+        if (verificando) {
+            evento.preventDefault();
+            return;
+        }
+        for (const campo of [nombre, apellido]) obligatorioSinEspacios(campo);
+        validarCorreo();
+        if (rut?.value && !RutUtil.validar(rut.value)) rut.setCustomValidity('Ingresa un RUT válido.');
+        const invalido = ValidacionFormulario.primerCampoInvalido(formulario);
+        const tieneEspecialidades = validarEspecialidades();
+        if (invalido || !tieneEspecialidades) {
+            evento.preventDefault();
+            (invalido || servicios[0]).focus();
+            return;
+        }
+
+        const consultas = [verificarUsuario(), verificarRut()].filter(Boolean);
+        if (!consultas.length) return;
+        evento.preventDefault();
+        verificando = true;
+        Promise.all(consultas).then(() => {
+            verificando = false;
+            formulario.requestSubmit();
+        });
+    });
 });
