@@ -1,4 +1,5 @@
 {% extends 'clinica/base_clientes.html' %}
+{% load static %}
 
 {% block title %}Mis Mascotas - Mi Veterinaria{% endblock %}
 
@@ -15,8 +16,21 @@
                     <div class="col-md-6 col-lg-4">
                         <div class="card h-100 shadow-sm bg-white">
                             <div class="card-body p-4">
-                                <h5 class="fw-bold text-dark mb-1">{{ m.nombre }}</h5>
-                                <p class="text-muted mb-3">{{ m.especie }}</p>
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    {% with especie=m.especie|lower %}
+                                        {% if especie == 'canino' or especie == 'perro' %}
+                                            <img src="{% static 'clinica/img/mascotas/perro.png' %}" alt="" width="56" height="56">
+                                        {% elif especie == 'felino' or especie == 'gato' %}
+                                            <img src="{% static 'clinica/img/mascotas/gato.png' %}" alt="" width="56" height="56">
+                                        {% elif especie == 'ave' or especie == 'loro' or especie == 'exótico' %}
+                                            <img src="{% static 'clinica/img/mascotas/loro.png' %}" alt="" width="56" height="56">
+                                        {% endif %}
+                                    {% endwith %}
+                                    <div class="text-break">
+                                        <h5 class="fw-bold text-dark mb-1">{{ m.nombre }}</h5>
+                                        <p class="text-muted mb-0">{{ m.especie }}</p>
+                                    </div>
+                                </div>
                                 <dl class="mb-0 small">
                                     <dt class="text-muted text-uppercase">Edad</dt>
                                     <dd class="text-dark fw-bold">{{ m.edad_calculada }}</dd>

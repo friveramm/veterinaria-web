@@ -5,102 +5,88 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white)
 
-Plataforma Full Stack desarrollada para la administración integral de centros veterinarios. El sistema digitaliza el agendamiento de citas, el historial clínico de pacientes y las analíticas de negocio, garantizando la integridad de los datos mediante transacciones atómicas en bases de datos relacionales.
+Mi Veterinaria es un ERP y CRM para centros veterinarios. La plataforma reúne el agendamiento de citas, las fichas clínicas y el seguimiento de la operación.
 
----
+## Funcionalidades
 
-## Características Técnicas Destacadas
+| Área | Funcionalidades |
+|---|---|
+| Portal público | Portada con catálogo paginado de servicios, reseñas y acceso al registro de clientes. |
+| Clientes | Registro de mascotas, fichas de solo lectura, historial de atenciones, reserva en horarios disponibles y cancelación de citas propias futuras sin atender. |
+| Veterinarios | Agenda diaria, búsqueda de pacientes por RUT del dueño, registro de atenciones y consulta del expediente clínico, con fechas de registro y retiro de diagnósticos. |
+| Jefatura | Panel de recaudación mensual de citas atendidas, recuentos de citas por sucursal y profesional, y gestión de profesionales y sus turnos semanales. |
+| Administración de Django | Gestión del catálogo y de la configuración pública, incluida la puntuación y el enlace de Google. |
 
-* **Arquitectura de Roles (RBAC):** Vistas y permisos estrictamente separados para Clientes, Veterinarios y Jefatura.
-* **Seguridad Transaccional:** Prevención de *Race Conditions* en la generación de Fichas Clínicas utilizando `transaction.atomic()` y secuencias nativas de PostgreSQL.
-* **Búsqueda AJAX en Tiempo Real:** Motor de autocompletado y validación de usuarios implementado con JavaScript (*Debouncing*) y la Fetch API para optimizar las consultas al servidor.
-* **Algoritmo de Validación:** Integración del algoritmo Módulo 11 en Frontend y Backend para validar la autenticidad de los RUT chilenos.
-* **Cálculo Dinámico (Propiedades):** Eliminación de redundancia de datos calculando la edad de los pacientes en tiempo real (años y meses) mediante propiedades `@property` en el ORM.
+En **Mis Mascotas**, cada tarjeta muestra el nombre, la especie, la edad calculada, la fecha de nacimiento y los números de ficha y chip cuando están disponibles. Las tarjetas de perros, gatos y mascotas exóticas incluyen un icono junto al nombre. El registro crea la mascota y su ficha en una sola transacción.
 
----
-
-## Demostración del Sistema
+## Demostración del sistema
 
 <details>
-<summary><b>Ver Demo: Portal Público y Navegación Principal</b></summary>
-<br>
+<summary>Portal público y navegación principal</summary>
 
-Exhibición de la página de inicio, carrusel automatizado con consumo asíncrono de APIs externas (The Cat API / Dog CEO API) y navegación responsiva.
+La portada muestra el carrusel de mascotas, el catálogo de servicios y las reseñas.
 
-<img width="1080" height="608" alt="index-demo-01" src="https://github.com/user-attachments/assets/0cc9db34-ceb7-4ed1-8bc8-51ea3817773b" />
+_GIF pendiente: portada y navegación._
 
 </details>
 
 <details>
-<summary><b>Ver Demo: Registro de Clientes Nuevos</b></summary>
-<br>
+<summary>Registro de clientes</summary>
 
-Formulario de registro con validación asíncrona mediante JavaScript (Debouncing) y Fetch API para comprobar disponibilidad de RUT, correo y nombre de usuario en tiempo real.
+El formulario comprueba la disponibilidad del nombre de usuario, el RUT y el correo durante el registro.
 
-<img width="1080" height="608" alt="creacion-cliente-demo" src="https://github.com/user-attachments/assets/a0f4654b-ece4-4bae-b66f-2146f0c46bdf" />
-
-</details>
-
-<details>
-<summary><b>Ver Demo: Registro de Mascotas</b></summary>
-<br>
-
-Módulo de autogestión donde el cliente puede dar de alta a sus mascotas. El sistema calcula la edad exacta dinámicamente en el backend mediante propiedades del ORM.
-
-<img width="1080" height="608" alt="crear-mascota-demo" src="https://github.com/user-attachments/assets/07e85ed3-71cb-4da6-9ca1-122024dcf0e2" />
-</details>
-
-<details>
-<summary><b>Ver Demo: Proceso de Agendamiento de Citas</b></summary>
-<br>
-
-Flujo completo para reservar una atención médica en línea, seleccionando sucursales, servicios y profesionales disponibles según bloques de tiempo regulados.
-
-<img width="1080" height="608" alt="agendar-demo" src="https://github.com/user-attachments/assets/a3d7c412-941c-402c-8d0c-45d4070e3cf2" />
-</details>
-
-<details>
-<summary><b>Ver Demo: Intranet Médica (Vista Veterinario)</b></summary>
-<br>
-
-Panel privado del cuerpo médico. Incluye la agenda diaria, buscador predictivo de pacientes por RUT y acceso al historial clínico cronológico (Línea de tiempo).
-
-<img width="1080" height="608" alt="vista-vet-demo" src="https://github.com/user-attachments/assets/e2ef63a3-2bef-4111-9274-a7c72e60ba98" />
+_GIF pendiente: registro de un cliente._
 
 </details>
 
 <details>
-<summary><b>Ver Demo: Dashboard Analítico de Administración (Jefatura) y Catálogo en Vivo</b></summary>
-<br>
+<summary>Registro de mascotas</summary>
 
-Muestra el panel gerencial con métricas financieras operativas (`Sum`, `Count`, `Avg`) y el flujo dinámico de actualización de la plataforma:
+El portal permite registrar una mascota y consultar su ficha desde la tarjeta que se agrega a **Mis Mascotas**.
 
-#### Paso A: Gestión en Intranet Administrativa
-Creación y alta de un nuevo servicio médico desde el panel privado de Jefatura.
-
-<img width="1080" height="608" alt="dashboard-admin-demo" src="https://github.com/user-attachments/assets/6fa21fe0-1ee6-44c8-af05-b2944cae961b" />
-
-#### Paso B: Reflejo Inmediato en Portal Público
-Actualización en tiempo real del catálogo clínico en la página principal, demostrando la persistencia de datos y la renderización dinámica del ORM.
-
-<img width="1080" height="608" alt="index-demo-02" src="https://github.com/user-attachments/assets/0743b851-bbe1-4522-8551-93bc1ca9b8db" />
+_GIF pendiente: registro de una mascota y consulta de su ficha._
 
 </details>
 
----
+<details>
+<summary>Agendamiento de citas</summary>
 
-## Tecnologías Utilizadas
+El cliente selecciona una mascota, una sucursal, un servicio, un profesional y una hora disponible. La cita confirmada aparece en **Próximas Citas**.
 
-* **Backend:** Python 3, Django (Arquitectura MVT)
-* **Base de Datos:** PostgreSQL
-* **Frontend:** HTML5, CSS3, Bootstrap 5, JavaScript Vanilla (ES6+)
-* **Integraciones:** The Cat API & Dog CEO API (Consumo asíncrono frontend)
+_GIF pendiente: reserva de una cita._
 
----
+</details>
+
+<details>
+<summary>Intranet de veterinarios</summary>
+
+La intranet muestra la agenda diaria y permite buscar pacientes, registrar atenciones y consultar el expediente clínico.
+
+_GIF pendiente: agenda y expediente clínico._
+
+</details>
+
+<details>
+<summary>Panel de jefatura y catálogo público</summary>
+
+El panel de jefatura muestra la recaudación mensual y los recuentos de citas. Los servicios se administran en Django y se consultan en el catálogo de la portada.
+
+_GIF pendiente: panel de jefatura y alta de un servicio en la administración._
+
+_GIF pendiente: servicio publicado en el catálogo de la portada._
+
+</details>
+
+## Tecnologías
+
+- **Backend:** Python 3.12 o superior dentro de las versiones compatibles con Django 6.0. La integración continua usa Python 3.14.
+- **Base de datos:** PostgreSQL mediante `psycopg2-binary`. Las pruebas locales usan SQLite en memoria de forma predeterminada.
+- **Interfaz:** plantillas Django, HTML, CSS, Bootstrap 5 y JavaScript sin frameworks.
+- **Integraciones:** The Cat API y Dog CEO API proporcionan imágenes para el carrusel de la portada.
 
 ## Instalación y Despliegue Local
 
-Sigue estos pasos para ejecutar el proyecto en tu entorno local:
+La instalación local requiere Git, Python y una instancia de PostgreSQL.
 
 ### 1. Clonar el repositorio
 
@@ -129,18 +115,19 @@ pip install -r requirements.txt
 
 ### 4. Configurar la base de datos
 
-Asegúrate de tener PostgreSQL ejecutándose localmente y crea la base de datos `veterinaria_db`. Copia `.env.example` a `.env` y completa los valores (`SECRET_KEY`, `DB_PASSWORD`). Para desarrollo local agrega `DEBUG=True` y `ALLOWED_HOSTS=localhost,127.0.0.1`; sin ellos el proyecto arranca en modo seguro de producción (`DEBUG=False`).
+La configuración conecta con la base `veterinaria_db` en `localhost:5432` mediante el usuario `postgres`. La base debe existir antes de aplicar las migraciones.
 
-Luego aplica las migraciones:
+El archivo `.env` se crea a partir de `.env.example`. Requiere una `SECRET_KEY` propia y la contraseña de PostgreSQL en `DB_PASSWORD`. El ejemplo habilita `DEBUG=True` y limita `ALLOWED_HOSTS` a `localhost,127.0.0.1` para desarrollo local.
+
+El repositorio incluye las migraciones. Se aplican con:
 
 ```bash
-python manage.py makemigrations
 python manage.py migrate
 ```
 
 ### 5. Configurar secuencia nativa de PostgreSQL
 
-Abre la consola de PostgreSQL y ejecuta la siguiente instrucción SQL para habilitar la numeración segura de fichas:
+La numeración de fichas requiere una secuencia que se crea una vez en la base `veterinaria_db`. La instrucción se ejecuta en una sesión de PostgreSQL conectada a esa base:
 
 ```sql
 CREATE SEQUENCE IF NOT EXISTS clinica_ficha_n_ficha_seq START WITH 1;
@@ -148,7 +135,7 @@ CREATE SEQUENCE IF NOT EXISTS clinica_ficha_n_ficha_seq START WITH 1;
 
 ### 6. Cargar los datos de demostración (opcional)
 
-Para probar todo el sistema de punta a punta sin crear registros a mano, carga las fixtures. Hazlo solo en una base de datos vacía: usan identificadores fijos y sobrescribirían registros existentes.
+Las fixtures permiten recorrer el sistema con datos ficticios. La carga se realiza únicamente en una base de desarrollo vacía, ya que los identificadores fijos pueden sobrescribir registros existentes.
 
 ```bash
 python manage.py loaddata catalogo_inicial horarios demo_clinico
@@ -156,7 +143,7 @@ python manage.py loaddata catalogo_inicial horarios demo_clinico
 
 Incluyen el catálogo (8 servicios, sucursal y cargos), 2 veterinarios con sus horarios, 4 clientes con 5 mascotas y sus fichas, 8 citas (6 pasadas ya atendidas y 2 futuras), 5 evaluaciones y la configuración de la portada (puntuación y enlace de Google, editables desde `/admin/`). El expediente de Luna incluye ejemplos ficticios de una patología activa y otra retirada, con sus fechas.
 
-Todos los usuarios de demostración comparten la contraseña `DemoClinica2026` (solo para desarrollo; no cargues estas fixtures en producción):
+Todos los usuarios de demostración comparten la contraseña `DemoClinica2026` (de uso exclusivo en desarrollo):
 
 | Usuario | Rol |
 |---|---|
@@ -165,7 +152,7 @@ Todos los usuarios de demostración comparten la contraseña `DemoClinica2026` (
 
 ### 7. Crear la cuenta de jefatura
 
-La cuenta de jefatura es un superusuario y se crea con tus propias credenciales (nunca se incluye en el repositorio):
+La cuenta de jefatura se crea como superusuario con credenciales propias del entorno:
 
 ```bash
 python manage.py createsuperuser
@@ -177,7 +164,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Una vez iniciado el servidor, podrás acceder a la aplicación desde:
+El servidor local publica la portada en:
 
 ```text
 http://127.0.0.1:8000/Inicio
@@ -210,7 +197,7 @@ clinica/
 └── tests/         # Pruebas, incluida la que verifica las dependencias entre capas
 ```
 
-Cada capa solo importa de la siguiente, y una prueba automática lo verifica. Las vistas no consultan la base de datos directamente: piden los datos a `repositories/` y delegan las reglas en `services/`.
+Las vistas leen datos a través de los repositorios y delegan las reglas de negocio y las escrituras a los servicios. Los repositorios consultan los modelos. Una prueba de arquitectura comprueba que las vistas no usan el ORM directamente.
 
 ## Seguridad
 
@@ -221,14 +208,20 @@ Cada capa solo importa de la siguiente, y una prueba automática lo verifica. La
 
 ## Pruebas
 
-Las pruebas usan SQLite en memoria, por lo que no requieren PostgreSQL ni variables de entorno:
+La suite principal usa SQLite en memoria y se ejecuta sin PostgreSQL ni credenciales de base de datos:
 
 ```bash
 python manage.py test clinica --settings=config.settings_test
 ```
+
+Las pruebas de concurrencia de correlativos se omiten en SQLite. Para ejecutarlas en PostgreSQL, la base de pruebas debe heredar la secuencia de fichas de `template1`. La integración continua también ejecuta los chequeos de Django, comprueba que no falten migraciones y audita las dependencias.
 
 ---
 
 ## Créditos y Atribuciones
 
 * Icono de pestaña (Favicon): <a href="https://www.flaticon.es/iconos-gratis/gato" target="_blank" title="gato iconos">Gato iconos creados por smalllikeart - Flaticon</a>
+
+* <a href="https://www.flaticon.com/free-icons/dog" title="dog icons">Dog icons created by PLANBSTUDIO - Flaticon</a>
+* <a href="https://www.flaticon.com/free-icons/kitty" title="kitty icons">Kitty icons created by Boris farias - Flaticon</a>
+* <a href="https://www.flaticon.com/free-icons/parrot" title="parrot icons">Parrot icons created by Mihimihi - Flaticon</a>
