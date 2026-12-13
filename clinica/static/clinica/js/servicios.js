@@ -28,6 +28,9 @@ document.addEventListener('DOMContentLoaded', function () {
             const sentido = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute('rel') : null;
             seccion.innerHTML = nueva.innerHTML;
             if (window.formatearMontos) window.formatearMontos(seccion);
+            // Solo las cards se animan al cambiar de página; el encabezado ya estaba a la vista
+            seccion.querySelectorAll('.revelar').forEach(function (el) { if (!el.closest('.row')) el.classList.remove('revelar'); });
+            if (window.revelarElementos) window.revelarElementos(seccion);
             fijarAltoGrilla();
             if (guardarHistorial) history.pushState({ servicios: true }, '', url);
 

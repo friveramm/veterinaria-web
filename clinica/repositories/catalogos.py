@@ -16,6 +16,10 @@ def listar_servicios_por_nombre():
     return Servicio.objects.order_by('descripcion')
 
 
+def listar_servicios_por_monto_descendente():
+    return Servicio.objects.order_by('-monto', 'descripcion', 'n_servicio')
+
+
 def listar_cargos():
     return Cargo.objects.all()
 

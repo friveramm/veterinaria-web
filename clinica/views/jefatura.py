@@ -44,6 +44,9 @@ def dashboard_jefatura(request):
             except ErrorDeNegocio as e:
                 messages.error(request, str(e))
                 return redirect('dashboard_jefatura')
+            except ValidationError as e:
+                messages.error(request, mensaje_de_validacion(e))
+                return redirect('dashboard_jefatura')
             if creado:
                 messages.success(request, f"Servicio '{descripcion}' incorporado al catálogo.")
             else:
@@ -63,9 +66,12 @@ def dashboard_jefatura(request):
     context = {
         **metricas_dashboard(hoy),
         'cargos': catalogos.listar_cargos(),
-        'servicios': catalogos.listar_servicios(),
+        'servicios': catalogos.listar_servicios_por_monto_descendente(),
         'sucursales': catalogos.listar_sucursales(),
         'mes_nombre': formats.date_format(hoy, 'F Y'),
+        'minimo_letras_catalogo': catalogo.MINIMO_LETRAS_NOMBRE,
+        'monto_minimo_servicio': catalogo.MONTO_MINIMO_SERVICIO,
+        'duracion_minima_servicio': catalogo.DURACION_MINIMA_SERVICIO,
     }
     return render(request, 'clinica/dashboard_jefe.html', context)
 

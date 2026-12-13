@@ -34,6 +34,15 @@ class DashboardJefaturaTest(BaseTest):
         self.assertEqual(Cargo.objects.filter(descripcion__iexact='auxiliar').count(), 1)
         self.assertTrue(any('ya se encuentra registrado' in m for m in self.mensajes(respuesta)))
 
+    def test_servicios_registrados_ordenados_por_monto_descendente(self):
+        Servicio.objects.create(n_servicio=101, descripcion='Vacuna', monto=8000)
+        Servicio.objects.create(n_servicio=102, descripcion='Cirugía', monto=50000)
+        Servicio.objects.create(n_servicio=103, descripcion='Análisis', monto=20000)
+
+        respuesta = self.client.get(self.url)
+        self.assertEqual([servicio.descripcion for servicio in respuesta.context['servicios']],
+                         ['Cirugía', 'Análisis', 'Consulta', 'Vacuna'])
+
     def test_crear_servicio_asigna_correlativo(self):
         self.client.post(self.url, {'action': 'crear_servicio', 'descripcion': 'Cirugía',
                                     'monto': '50000', 'duracion': '60'})
@@ -42,6 +51,25 @@ class DashboardJefaturaTest(BaseTest):
         self.client.post(self.url, {'action': 'crear_servicio', 'descripcion': 'cirugía',
                                     'monto': '1', 'duracion': '1'})
         self.assertEqual(Servicio.objects.filter(descripcion__iexact='cirugía').count(), 1)
+
+    def test_catalogo_valida_nombres_monto_y_duracion_en_el_servidor(self):
+        datos = {'action': 'crear_servicio', 'descripcion': 'Élite', 'monto': '4990', 'duracion': '10'}
+        for cambios, mensaje in [
+            ({'descripcion': 'Ab 123'}, 'al menos 5 letras'),
+            ({'descripcion': '   '}, 'al menos 5 letras'),
+            ({'monto': '4989'}, '$4.990 CLP'),
+            ({'duracion': '9'}, 'al menos 10 minutos'),
+        ]:
+            with self.subTest(cambios=cambios):
+                respuesta = self.client.post(self.url, {**datos, **cambios}, follow=True)
+                self.assertContains(respuesta, mensaje)
+        self.assertEqual(Servicio.objects.count(), 1)
+        respuesta = self.client.post(self.url, {'action': 'crear_cargo', 'descripcion': 'Ab 123'}, follow=True)
+        self.assertContains(respuesta, 'al menos 5 letras')
+        self.assertFalse(Cargo.objects.filter(descripcion='Ab 123').exists())
+        self.client.post(self.url, datos)
+        servicio = Servicio.objects.get(descripcion='Élite')
+        self.assertEqual((servicio.monto, servicio.duracion_minutos), (4990, 10))
 
     def test_eliminar_servicio_libre_y_protegido(self):
         libre = Servicio.objects.create(n_servicio=200, descripcion='Libre', monto=1)

@@ -1,0 +1,85 @@
+<div class="row g-3">
+    <div class="col-lg-5 d-grid gap-3">
+        <div class="card bg-white">
+            <div class="card-body p-3 p-lg-4">
+                <h3 class="h6 fw-semibold mb-3">Nuevo cargo</h3>
+                <form method="post" id="form-cargo" novalidate data-enviar-una-vez data-validar-en-vivo>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="crear_cargo">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="input-desc-cargo">Nombre del cargo</label>
+                        <input type="text" id="input-desc-cargo" name="descripcion" class="form-control"
+                               placeholder="Ej. Técnico veterinario" data-min-letras="{{ minimo_letras_catalogo }}"
+                               maxlength="50" required autocomplete="off" aria-describedby="feedback-cargo">
+                        <div class="invalid-feedback" id="feedback-cargo" aria-live="polite"></div>
+                    </div>
+                    <button type="submit" id="btn-cargo" class="btn btn-primary btn-sm fw-semibold">Crear cargo</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card bg-white">
+            <div class="card-body p-3 p-lg-4">
+                <h3 class="h6 fw-semibold mb-3">Nuevo servicio</h3>
+                <form method="post" id="form-servicio" novalidate data-enviar-una-vez data-validar-en-vivo>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="crear_servicio">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="input-desc-servicio">Nombre del servicio</label>
+                        <input type="text" id="input-desc-servicio" name="descripcion" class="form-control"
+                               placeholder="Ej. Consulta general" data-min-letras="{{ minimo_letras_catalogo }}"
+                               maxlength="100" required autocomplete="off" aria-describedby="feedback-desc-servicio">
+                        <div class="invalid-feedback" id="feedback-desc-servicio" aria-live="polite"></div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold" for="input-monto">Valor en CLP</label>
+                            <input type="number" id="input-monto" name="monto" class="form-control"
+                                   required min="{{ monto_minimo_servicio }}" step="1" aria-describedby="feedback-monto">
+                            <div class="invalid-feedback" id="feedback-monto" aria-live="polite"></div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold" for="input-duracion">Duración en minutos</label>
+                            <input type="number" id="input-duracion" name="duracion" class="form-control"
+                                   required min="{{ duracion_minima_servicio }}" step="1" value="{{ duracion_minima_servicio }}" aria-describedby="feedback-duracion">
+                            <div class="invalid-feedback" id="feedback-duracion" aria-live="polite"></div>
+                        </div>
+                    </div>
+                    <button type="submit" id="btn-servicio" class="btn btn-primary btn-sm fw-semibold">Registrar servicio</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7 d-flex">
+        <div class="card bg-white w-100">
+            <div class="card-body d-flex flex-column p-3 p-lg-4">
+                <h3 id="titulo-servicios-registrados" class="h6 fw-semibold mb-2">Servicios registrados</h3>
+                <div{% if servicios %} class="servicios-registrados" role="region" aria-labelledby="titulo-servicios-registrados" tabindex="0"{% endif %}>
+                    <ul class="list-group list-group-flush">
+                        {% for servicio in servicios %}
+                            <li class="list-group-item bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2 px-0 py-3">
+                                <div class="text-break">
+                                    <p class="fw-semibold mb-1">{{ servicio.descripcion }}</p>
+                                    <p class="text-muted small mb-0">
+                                        $<span class="monto-formatear">{{ servicio.monto }}</span> CLP · {{ servicio.duracion_minutos }} min
+                                    </p>
+                                </div>
+                                <form method="post" class="m-0"
+                                      data-confirmar="¿Seguro que deseas eliminar el servicio «{{ servicio.descripcion }}»?" data-confirmar-boton="Eliminar">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="eliminar_servicio">
+                                    <input type="hidden" name="servicio_id" value="{{ servicio.pk }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"
+                                            aria-label="Eliminar servicio {{ servicio.descripcion }}">Eliminar</button>
+                                </form>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item bg-transparent text-muted px-0">No hay servicios registrados.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

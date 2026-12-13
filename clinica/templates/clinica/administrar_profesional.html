@@ -20,7 +20,7 @@
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <a href="{% url 'dashboard_jefatura' %}#equipo" class="btn btn-outline-secondary btn-sm fw-semibold">Volver al equipo</a>
                 {% if profesional and profesional.user.is_active %}
-                    <form method="POST" action="{% url 'administrar_profesional' profesional.pk %}" class="m-0" onsubmit="return confirm('ATENCIÓN: ¿Estás seguro de desvincular a este profesional? Se revocará su acceso al sistema y se borrarán sus turnos futuros.');">
+                    <form method="POST" action="{% url 'administrar_profesional' profesional.pk %}" class="m-0" data-confirmar="¿Seguro que deseas desvincular a este profesional? Se revocará su acceso al sistema y se borrarán sus turnos futuros." data-confirmar-boton="Desvincular">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="dar_de_baja">
                         <button type="submit" class="btn btn-outline-danger btn-sm fw-semibold">Desvincular profesional</button>
@@ -29,13 +29,13 @@
             </div>
         </header>
 
-        <div class="row g-4 align-items-start">
+        <div class="row g-4 align-items-start{% if not profesional %} justify-content-center{% endif %}">
             {% if profesional %}
                 <div class="col-xl-7">
                     {% include 'clinica/_cronograma_turnos.html' %}
                 </div>
             {% endif %}
-            <div class="{% if profesional %}col-xl-5{% else %}col-lg-8{% endif %}">
+            <div class="{% if profesional %}col-xl-5{% else %}col-lg-8 col-xl-6{% endif %}">
                 <section class="card bg-white" aria-labelledby="titulo-datos-profesional">
                     <div class="card-body p-3 p-lg-4">
                         <h2 id="titulo-datos-profesional" class="h5 fw-bold text-primary mb-3">Datos del profesional</h2>
@@ -139,5 +139,5 @@
     <script src="{% static 'clinica/js/rut.js' %}"></script>
     <script src="{% static 'clinica/js/form_profesional.js' %}?v=3"></script>
     <script src="{% static 'clinica/js/formulario.js' %}?v=5"></script>
-    <script src="{% static 'clinica/js/horario_semanal.js' %}?v=3"></script>
+    <script src="{% static 'clinica/js/horario_semanal.js' %}?v=5"></script>
 {% endblock %}

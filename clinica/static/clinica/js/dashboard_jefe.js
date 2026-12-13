@@ -1,99 +1,41 @@
-document.addEventListener('DOMContentLoaded', function () {
-    // 1. VALIDACIÓN DEL FORMULARIO DE CARGOS
-    const formCargo = document.getElementById('form-cargo');
-    if (formCargo) {
-        formCargo.addEventListener('submit', function (e) {
-            const inputDesc = document.getElementById('input-desc-cargo');
+document.addEventListener('DOMContentLoaded', () => {
+    const nombres = [...document.querySelectorAll('[data-min-letras]')];
 
-            // Evitar envíos vacíos o solo con espacios
-            if (inputDesc.value.trim() === '') {
-                e.preventDefault();
-                inputDesc.classList.add('is-invalid');
-                return;
-            } else {
-                inputDesc.classList.remove('is-invalid');
-            }
-
-            // Prevenir doble clic
-            const btn = document.getElementById('btn-cargo');
-            btn.disabled = true;
-            btn.innerHTML = 'Procesando…';
-        });
-
-        // Quitar color rojo apenas el usuario empiece a corregir
-        document.getElementById('input-desc-cargo').addEventListener('input', function () {
-            this.classList.remove('is-invalid');
-        });
+    function nombreValido(campo) {
+        const minimo = Number(campo.dataset.minLetras);
+        const letras = campo.value.match(/\p{L}/gu)?.length || 0;
+        const mensaje = letras < minimo ? `El nombre debe tener al menos ${minimo} letras.` : '';
+        campo.setCustomValidity(mensaje);
     }
 
-    // 2. VALIDACIÓN DEL FORMULARIO DE SERVICIOS
-    const formServicio = document.getElementById('form-servicio');
-    if (formServicio) {
-        formServicio.addEventListener('submit', function (e) {
-            const inputDesc = document.getElementById('input-desc-servicio');
-            const inputMonto = document.getElementById('input-monto');
-            const inputDuracion = document.getElementById('input-duracion');
+    const monto = document.getElementById('input-monto');
+    const duracion = document.getElementById('input-duracion');
+    const formatoCLP = new Intl.NumberFormat('es-CL');
 
-            let isValid = true;
-
-            // Validar texto vacío (Descripción)
-            if (inputDesc.value.trim() === '') {
-                inputDesc.classList.add('is-invalid');
-                document.getElementById('feedback-desc-servicio').style.display = 'block';
-                isValid = false;
-            } else {
-                inputDesc.classList.remove('is-invalid');
-                document.getElementById('feedback-desc-servicio').style.display = 'none';
-            }
-
-            // Validar monto (Bloqueo estricto por debajo de 7990)
-            const montoValue = parseInt(inputMonto.value);
-            const montoMinimo = 7990;
-
-            if (isNaN(montoValue) || montoValue < montoMinimo) {
-                inputMonto.classList.add('is-invalid');
-                document.getElementById('feedback-monto').textContent = `El valor mínimo permitido es de $${montoMinimo} CLP.`;
-                document.getElementById('feedback-monto').classList.remove('d-none');
-                isValid = false;
-            } else {
-                inputMonto.classList.remove('is-invalid');
-                document.getElementById('feedback-monto').classList.add('d-none');
-            }
-
-            // Validar duración (debe ser al menos 15 minutos)
-            if (inputDuracion.value === '' || parseInt(inputDuracion.value) < 15) {
-                inputDuracion.classList.add('is-invalid');
-                document.getElementById('feedback-duracion').classList.remove('d-none');
-                isValid = false;
-            } else {
-                inputDuracion.classList.remove('is-invalid');
-                document.getElementById('feedback-duracion').classList.add('d-none');
-            }
-
-            // Si hay errores, detener el envío
-            if (!isValid) {
-                e.preventDefault();
-                return;
-            }
-
-            // Prevenir doble clic solo si todo está bien
-            const btn = document.getElementById('btn-servicio');
-            btn.disabled = true;
-            btn.innerHTML = 'Procesando...';
-        });
-
-        // Limpiar estilos de error al teclear
-        ['input-desc-servicio', 'input-monto', 'input-duracion'].forEach(id => {
-            document.getElementById(id).addEventListener('input', function () {
-                this.classList.remove('is-invalid');
-                if (id === 'input-desc-servicio') {
-                    document.getElementById('feedback-desc-servicio').style.display = 'none';
-                }
-                if (id === 'input-monto') {
-                    document.getElementById('feedback-monto').classList.add('d-none');
-                }
-            });
-        });
+    function numeroValido(campo) {
+        const minimo = Number(campo.min);
+        const invalido = campo.value && (!/^\d+$/.test(campo.value) || Number(campo.value) < minimo);
+        const minimoTexto = campo === monto ? `$${formatoCLP.format(minimo)} CLP` : `${minimo} minutos`;
+        campo.setCustomValidity(invalido ? `Ingresa un número entero de al menos ${minimoTexto}.` : '');
     }
 
+    for (const [campo, validar] of [...nombres.map(nombre => [nombre, nombreValido]),
+                                   ...[monto, duracion].filter(Boolean).map(numero => [numero, numeroValido])]) {
+        for (const evento of ['input', 'change', 'focusout']) campo.addEventListener(evento, () => validar(campo));
+        campo.form.addEventListener('submit', () => validar(campo));
+    }
+
+    const CLAVE_SCROLL = 'jefatura-scroll';
+    try {
+        const guardado = sessionStorage.getItem(CLAVE_SCROLL);
+        sessionStorage.removeItem(CLAVE_SCROLL);
+        if (guardado !== null) window.scrollTo({top: Number(guardado), behavior: 'instant'});
+    } catch (error) { /* sin almacenamiento: la página carga en su posición normal */ }
+
+    for (const formulario of document.querySelectorAll('#catalogos form')) {
+        formulario.addEventListener('submit', () => {
+            if (!formulario.checkValidity()) return;
+            try { sessionStorage.setItem(CLAVE_SCROLL, String(window.scrollY)); } catch (error) { /* se omite */ }
+        });
+    }
 });

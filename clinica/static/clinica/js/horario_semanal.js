@@ -33,14 +33,13 @@ document.addEventListener('DOMContentLoaded', () => {
         dia.querySelector('[data-horas-dia]').hidden = !abierto;
         const control = dia.querySelector('[data-editar-dia]');
         control.setAttribute('aria-expanded', String(abierto));
-        control.textContent = abierto ? 'Ocultar horario' : 'Editar horario';
+        control.hidden = abierto || !atiende(dia);
     }
 
     function actualizarDia(dia) {
         const trabaja = atiende(dia);
         const turnos = bloques(dia);
         const resumen = [];
-        dia.querySelector('[data-editar-dia]').hidden = !trabaja;
         if (!trabaja) desplegar(dia, false);
 
         for (const bloque of turnos) {

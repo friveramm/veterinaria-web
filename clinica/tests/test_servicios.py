@@ -68,12 +68,12 @@ class ProfesionalesServicioTest(BaseTest):
 
 class OtrosServiciosTest(BaseTest):
     def test_catalogo(self):
-        self.assertEqual(catalogo.crear_cargo(' Jefe '), ('Jefe', True))
-        self.assertEqual(catalogo.crear_cargo('jefe'), ('jefe', False))
-        self.assertEqual(catalogo.crear_servicio('Baño', 5000, 20), ('Baño', True))
-        self.assertEqual(catalogo.crear_servicio('baño', 1, 1), ('baño', False))
-        id_bano = catalogo.Servicio.objects.get(descripcion='Baño').id_servicio
-        self.assertEqual(catalogo.eliminar_servicio(id_bano), 'Baño')
+        self.assertEqual(catalogo.crear_cargo(' Jefatura '), ('Jefatura', True))
+        self.assertEqual(catalogo.crear_cargo('jefatura'), ('jefatura', False))
+        self.assertEqual(catalogo.crear_servicio('Baño canino', 5000, 20), ('Baño canino', True))
+        self.assertEqual(catalogo.crear_servicio('baño canino', 1, 1), ('baño canino', False))
+        id_bano = catalogo.Servicio.objects.get(descripcion='Baño canino').id_servicio
+        self.assertEqual(catalogo.eliminar_servicio(id_bano), 'Baño canino')
 
     def test_eliminar_servicio_con_historial_esta_protegido(self):
         self.crear_cita(self.crear_profesional(), self.crear_mascota(self.crear_dueno()))
