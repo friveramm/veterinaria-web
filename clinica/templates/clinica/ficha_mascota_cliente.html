@@ -1,0 +1,60 @@
+{% extends 'clinica/base_clientes.html' %}
+
+{% block title %}Ficha clínica de {{ mascota.nombre }} - Mi Veterinaria{% endblock %}
+
+{% block content %}
+    <div class="container my-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <h1 class="h2 fw-bold text-primary text-break mb-1">Ficha clínica de {{ mascota.nombre }}</h1>
+                <p class="text-muted mb-0">Ficha N° {{ mascota.ficha.n_ficha }}</p>
+            </div>
+            <a href="{% url 'mis_mascotas' %}" class="btn btn-outline-primary fw-bold">Volver a Mis Mascotas</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <section class="card bg-white shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold">Datos de la mascota</h2>
+                        <dl class="mb-0">
+                            <dt>Especie</dt>
+                            <dd class="text-break">{{ mascota.especie }}</dd>
+                            <dt>Edad</dt>
+                            <dd>{{ mascota.edad_calculada }}</dd>
+                            <dt>Fecha de nacimiento</dt>
+                            <dd>{{ mascota.fec_nac|date:"d/m/Y" }}</dd>
+                            <dt>N° de chip</dt>
+                            <dd class="mb-0">{{ mascota.n_chip|default:"No registrado" }}</dd>
+                        </dl>
+                    </div>
+                </section>
+                <section class="card bg-white shadow-sm mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold mb-3">Diagnósticos</h2>
+                        {% include 'clinica/_historial_patologico.html' with diagnosticos=diagnosticos only %}
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-8">
+                <section class="card bg-white shadow-sm">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold mb-3">Atenciones guardadas</h2>
+                        <ul class="list-group mb-0">
+                            {% for cita in historial %}
+                                <li class="list-group-item bg-light p-3">
+                                    <h3 class="h6 fw-bold text-primary mb-1">{{ cita.dia|date:"d/m/Y" }}</h3>
+                                    <p class="small text-muted text-break mb-2">{{ cita.profesional.nombre }} · {{ cita.sucursal.descripcion }}</p>
+                                    <p class="mb-0 text-break">{{ cita.entrada.descripcion|linebreaksbr }}</p>
+                                </li>
+                            {% empty %}
+                                <li class="list-group-item text-muted">Esta mascota aún no tiene atenciones guardadas.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+{% endblock %}

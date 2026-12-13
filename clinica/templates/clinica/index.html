@@ -1,15 +1,17 @@
 {% extends 'clinica/base_clientes.html' %}
 {% load static %}
 
+{% block extra_head %}<script src="{% static 'clinica/js/revelar.js' %}"></script>{% endblock %}
+
 {% block title %}Bienvenido a Mi Veterinaria - Clínica Veterinaria{% endblock %}
 
 {% block content %}
     <header class="hero-section shadow-sm mb-5">
         <div class="container text-center">
-            <h1 class="display-3 fw-bold mb-3">El cuidado que tu mascota merece</h1>
-            <p class="lead mb-4 fs-4">Especialistas dedicados a mantener la salud, vitalidad y felicidad de tus compañeros peludos.</p>
+            <h1 class="display-3 fw-bold mb-3 revelar">El cuidado que tu mascota merece</h1>
+            <p class="lead mb-4 fs-4 revelar retraso-1">Especialistas dedicados a mantener la salud, vitalidad y felicidad de tus compañeros peludos.</p>
             
-            <div class="d-flex justify-content-center gap-3">
+            <div class="d-flex justify-content-center gap-3 revelar retraso-2">
                 {% if request.user.is_authenticated %}
                     <a href="{% url 'pagina_agendar' %}" class="btn btn-warning btn-lg fw-bold text-dark px-4 py-3 shadow-sm">
                         Agendar Cita Médica Ahora
@@ -30,8 +32,8 @@
 
         <div class="row justify-content-center my-5">
             <div class="col-md-8 col-lg-9">
-                <h2 class="fw-bold text-center mb-4">¡Nuestros pacientes!</h2>
-                <div id="carruselAnimales" class="carousel slide shadow-lg rounded-4 overflow-hidden border  border-3" data-bs-ride="carousel" data-bs-interval="3000">
+                <h2 class="fw-bold text-center mb-4 revelar">¡Nuestros pacientes!</h2>
+                <div id="carruselAnimales" class="revelar carousel slide shadow-lg rounded-4 overflow-hidden border  border-3" data-bs-ride="carousel" data-bs-interval="3000">
                     <div class="carousel-inner bg-light">
                     <div class="carousel-item active">
                         <img id="img-slide-1" src="" class="d-block w-100" width="1200" height="400" style="height: 400px; object-fit: cover;" alt="Gato">
@@ -49,19 +51,19 @@
 
         <div class="row g-4 text-center">
             <div class="col-md-4">
-                <div class="p-4 rounded bg-white shadow-sm h-100">
+                <div class="p-4 rounded bg-white shadow-sm h-100 card-animada revelar">
                     <h4 class="fw-bold">Profesionales Expertos</h4>
                     <p class="text-muted mb-0">Médicos veterinarios capacitados y en constante actualización para entregar diagnósticos rigurosos.</p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="p-4 rounded bg-white shadow-sm h-100">
+                <div class="p-4 rounded bg-white shadow-sm h-100 card-animada revelar">
                     <h4 class="fw-bold">Gestión de Tiempos</h4>
                     <p class="text-muted mb-0">Bloques de atención regulados de mínimo 15 minutos para asegurar que tu mascota reciba toda la atención necesaria.</p>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="p-4 rounded bg-white shadow-sm h-100">
+                <div class="p-4 rounded bg-white shadow-sm h-100 card-animada revelar">
                     <h4 class="fw-bold">Transparencia Total</h4>
                     <p class="text-muted mb-0">Portal de autogestión donde podrás evaluar cada atención y revisar los registros de tus mascotas.</p>
                 </div>
@@ -70,7 +72,7 @@
     </section>
 
     <section id="servicios" class="container my-5">
-        <div class="text-center mb-5">
+        <div class="text-center mb-5 revelar">
             <h2 class="fw-bold text-dark">Nuestros Servicios Médicos</h2>
             <p class="text-muted">Precios y coberturas estandarizadas en todas nuestras sucursales operativas</p>
         </div>
@@ -78,7 +80,7 @@
         <div class="row g-4 justify-content-center">
             {% for s in servicios %}
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm bg-white service-card">
+                    <div class="card h-100 border-0 shadow-sm bg-white card-animada revelar">
                         <div class="card-body p-4 d-flex flex-column justify-content-between">
                             <div>
                                 <h5 class="fw-bold text-primary mb-3">{{ s.descripcion }}</h5>
@@ -123,7 +125,7 @@
         <div class="row gy-5 gx-4 gx-sm-5">
             
             <div class="col-lg-6">
-                <div class="d-flex justify-content-between align-items-end mb-4">
+                <div class="d-flex justify-content-between align-items-end mb-4 revelar">
                     <h3 class="fw-bold text-dark mb-0">Experiencias en nuestra Clínica</h3>
                     
                     {% if promedio_general > 0 %}
@@ -139,7 +141,7 @@
                 
                 <div class="d-flex flex-column gap-3">
                     {% for f in feedbacks %}
-                        <div class="card border-0 shadow-sm bg-light">
+                        <div class="card border-0 shadow-sm bg-white card-animada revelar">
                             <div class="card-body p-4">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <h6 class="fw-bold text-primary mb-0">
@@ -164,8 +166,8 @@
 
             {% if configuracion %}
             <div class="col-lg-6">
-                <h3 class="fw-bold text-dark mb-4">Nuestra reputación en Google</h3>
-                <div class="card border-0 shadow h-100 bg-white text-center d-flex flex-column justify-content-center p-5" style="border-radius: 20px;">
+                <h3 class="fw-bold text-dark mb-4 revelar">Nuestra reputación en Google</h3>
+                <div class="card card-animada revelar border-0 shadow h-100 bg-white text-center d-flex flex-column justify-content-center p-5" style="border-radius: 20px;">
                     <div class="mb-3">
                         <img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png" alt="Google Logo" width="60" height="60" loading="lazy" style="width: 60px;">
                     </div>

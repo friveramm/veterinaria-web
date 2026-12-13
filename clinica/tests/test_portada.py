@@ -10,6 +10,14 @@ class RutaDeInicioTest(BaseTest):
         self.assertEqual(reverse('index'), '/Inicio')
         self.assertEqual(self.client.get('/Inicio').status_code, 200)
 
+    def test_administrador_en_inicio_va_a_jefatura(self):
+        self.client.force_login(self.crear_jefe())
+        self.assertRedirects(self.client.get('/Inicio'), reverse('dashboard_jefatura'))
+
+    def test_cliente_con_sesion_ve_la_portada(self):
+        self.client.force_login(self.crear_dueno().user)
+        self.assertTemplateUsed(self.client.get('/Inicio'), 'clinica/index.html')
+
     def test_la_raiz_y_las_variantes_redirigen_a_inicio(self):
         for ruta in ('/', '/inicio', '/inicio/', '/Inicio/'):
             with self.subTest(ruta=ruta):

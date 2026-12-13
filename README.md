@@ -154,7 +154,7 @@ Para probar todo el sistema de punta a punta sin crear registros a mano, carga l
 python manage.py loaddata catalogo_inicial horarios demo_clinico
 ```
 
-Incluyen el catálogo (8 servicios, sucursal y cargos), 2 veterinarios con sus horarios, 4 clientes con 5 mascotas y sus fichas, 8 citas (6 pasadas ya atendidas y 2 futuras), 5 evaluaciones y la configuración de la portada (puntuación y enlace de Google, editables desde `/admin/`).
+Incluyen el catálogo (8 servicios, sucursal y cargos), 2 veterinarios con sus horarios, 4 clientes con 5 mascotas y sus fichas, 8 citas (6 pasadas ya atendidas y 2 futuras), 5 evaluaciones y la configuración de la portada (puntuación y enlace de Google, editables desde `/admin/`). El expediente de Luna incluye ejemplos ficticios de una patología activa y otra retirada, con sus fechas.
 
 Todos los usuarios de demostración comparten la contraseña `DemoClinica2026` (solo para desarrollo; no cargues estas fixtures en producción):
 

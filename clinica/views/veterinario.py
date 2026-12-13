@@ -10,9 +10,10 @@ from django.utils import timezone
 from ..decorators import veterinario_required
 from ..repositories import citas, mascotas, personas
 from ..services import atencion
-from ..services.errores import ErrorDeNegocio, mensaje_de_validacion
+from ..services.errores import ErrorDeNegocio, PatologiaFueraDelCatalogo, mensaje_de_validacion
 from ..services.mascotas import registrar_mascota
 from ..utils.rut import limpiar_rut
+from .historial import cambiar_retiro
 
 
 @login_required
@@ -34,6 +35,7 @@ def atender_cita(request, cita_id):
     if cita.profesional != request.user.perfil_profesional:
         raise PermissionDenied
 
+    propuesta_patologia = ''
     if request.method == 'POST':
         action = request.POST.get('action')
 
@@ -49,32 +51,41 @@ def atender_cita(request, cita_id):
             except IntegrityError:
                 messages.error(request, "No se pudo guardar la ficha clínica. Verifica que la descripción esté completa.")
 
-        elif action == 'agregar_enfermedad':
-            enfermedad_id = request.POST.get('enfermedad_id')
-            if enfermedad_id:
-                try:
-                    enfermedad = atencion.agregar_diagnostico(cita, enfermedad_id)
-                    messages.success(request, f"Diagnóstico registrado: '{enfermedad.descripcion}'.")
-                except (ObjectDoesNotExist, ValueError):
-                    messages.error(request, "El diagnóstico seleccionado no existe.")
+        elif action in {'quitar_enfermedad', 'deshacer_retiro'}:
+            if not atencion.puede_modificar_diagnosticos(cita):
+                raise PermissionDenied
+            cambiar_retiro(request, cita.mascota, cita=cita)
             return redirect('atender_cita', cita_id=cita_id)
 
-        elif action == 'quitar_enfermedad':
-            enfermedad_id = request.POST.get('enfermedad_id')
-            if enfermedad_id:
-                try:
-                    enfermedad = atencion.quitar_diagnostico(cita, enfermedad_id)
-                    messages.success(request, f"Se retiró el diagnóstico '{enfermedad.descripcion}'.")
-                except (ObjectDoesNotExist, ValueError):
-                    messages.error(request, "El diagnóstico seleccionado no existe.")
-            return redirect('atender_cita', cita_id=cita_id)
+        elif action in {'agregar_enfermedad', 'crear_enfermedad'}:
+            if not atencion.puede_modificar_diagnosticos(cita):
+                raise PermissionDenied
+            enfermedad_id = request.POST.get('enfermedad_id', '')
+            try:
+                if action == 'crear_enfermedad':
+                    atencion.crear_diagnostico(cita, request.POST.get('nombre_patologia', ''))
+                else:
+                    atencion.agregar_diagnostico(
+                        cita, enfermedad_id, nombre=request.POST.get('patologia_catalogo', ''))
+            except PatologiaFueraDelCatalogo as e:
+                propuesta_patologia = e.nombre
+            except ErrorDeNegocio as e:
+                messages.error(request, str(e))
+            except (ObjectDoesNotExist, ValueError):
+                messages.error(request, "El diagnóstico seleccionado no existe.")
+            if not propuesta_patologia:
+                return redirect('atender_cita', cita_id=cita_id)
 
+    diagnosticos = mascotas.historial_patologico(cita.mascota, cita=cita)
     context = {
         'cita': cita,
         'entrada': atencion.obtener_entrada(cita),
         'puede_editar': atencion.puede_editar_atencion(cita),
-        'enfermedades_actuales': cita.mascota.enfermedades.all(),
-        'enfermedades_disponibles': atencion.enfermedades_disponibles(cita.mascota),
+        'puede_modificar_diagnosticos': atencion.puede_modificar_diagnosticos(cita),
+        'diagnosticos': diagnosticos,
+        'tiene_diagnosticos_pendientes': any(diagnostico.cita_pendiente_id for diagnostico in diagnosticos),
+        'enfermedades_disponibles': atencion.enfermedades_disponibles(cita),
+        'propuesta_patologia': propuesta_patologia,
     }
     return render(request, 'clinica/atender.html', context)
 
@@ -100,16 +111,6 @@ def buscador_pacientes(request):
         return JsonResponse({'resultados': data, 'query': query})
 
     return render(request, 'clinica/buscador.html', {'query': query, 'resultados': resultados})
-
-
-@login_required
-@veterinario_required
-def historial_clinico(request, mascota_id):
-    """Línea de tiempo clínica de un paciente: atenciones con ficha, de la más reciente a la más antigua."""
-    mascota = mascotas.obtener_paciente_o_404(mascota_id)
-    historial = citas.historial_clinico_de(mascota)
-
-    return render(request, 'clinica/historial.html', {'mascota': mascota, 'historial': historial})
 
 
 @login_required

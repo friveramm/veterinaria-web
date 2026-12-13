@@ -92,54 +92,39 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 3. CORREO: REGEX + AJAX
+    // El formato se comprueba antes de consultar si el correo ya está registrado.
     const inputEmail = document.getElementById('input-email');
-    const feedbackEmail = document.getElementById('email-feedback');
     let timeoutEmail;
+    let correoDuplicado;
+
+    function validarCorreo() {
+        if (!inputEmail) return;
+        const error = ValidacionFormulario.errorFormatoCorreo(inputEmail);
+        inputEmail.setCustomValidity(error || (inputEmail.value === correoDuplicado ? 'Este correo ya está registrado.' : ''));
+    }
 
     if (inputEmail) {
         inputEmail.addEventListener('input', function () {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            validarCorreo();
             clearTimeout(timeoutEmail);
+            if (!inputEmail.validity.valid || !urlValidacion) return;
 
-            if (this.value.trim().length > 0) {
-                if (emailRegex.test(this.value)) {
-                    // Si el formato es correcto, verificar en BD
-                    if (urlValidacion) {
-                        timeoutEmail = setTimeout(() => {
-                            fetch(`${urlValidacion}?email=${this.value}`)
-                                .then(r => r.json())
-                                .then(data => {
-                                    if (data.email_usado) {
-                                        inputEmail.classList.remove('is-valid');
-                                        inputEmail.classList.add('is-invalid');
-                                        inputEmail.setAttribute('data-error-api', 'true');
-                                        if (feedbackEmail) {
-                                            feedbackEmail.textContent = 'Este correo ya está registrado.';
-                                            feedbackEmail.classList.remove('d-none');
-                                        }
-                                    } else {
-                                        inputEmail.removeAttribute('data-error-api');
-                                        inputEmail.classList.remove('is-invalid');
-                                        inputEmail.classList.add('is-valid');
-                                        if (feedbackEmail) feedbackEmail.classList.add('d-none');
-                                    }
-                                });
-                        }, 500);
-                    }
-                } else {
-                    this.classList.remove('is-valid');
-                    this.classList.add('is-invalid');
-                    if (feedbackEmail) {
-                        feedbackEmail.textContent = 'Ingresa un correo válido (ej: nombre@correo.com).';
-                        feedbackEmail.classList.remove('d-none');
-                    }
-                }
-            } else {
-                this.classList.remove('is-valid', 'is-invalid');
-                if (feedbackEmail) feedbackEmail.classList.add('d-none');
-            }
+            const correo = inputEmail.value;
+            timeoutEmail = setTimeout(() => {
+                const endpoint = new URL(urlValidacion, window.location.origin);
+                endpoint.searchParams.set('email', correo);
+                fetch(endpoint)
+                    .then(respuesta => respuesta.ok ? respuesta.json() : null)
+                    .then(datos => {
+                        if (!datos || inputEmail.value !== correo) return;
+                        correoDuplicado = datos.email_usado ? correo : null;
+                        validarCorreo();
+                        ValidacionFormulario.actualizarCampo(inputEmail);
+                    })
+                    .catch(() => {});
+            }, 350);
         });
+        inputEmail.addEventListener('focusout', validarCorreo);
     }
 
     // 4. TELÉFONO
@@ -205,6 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // 6. BLOQUEO FINAL ANTES DEL ENVÍO
         formRegistro.addEventListener('submit', function (e) {
+            validarCorreo();
             let tieneErrores = false;
 
             const nameInputs = ['primer_nombre', 'primer_apellido'];
@@ -216,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
 
-            const inputsAPI = [inputUsername, inputRut, inputEmail];
+            const inputsAPI = [inputUsername, inputRut];
             inputsAPI.forEach(el => {
                 if (el && (el.classList.contains('is-invalid') || el.hasAttribute('data-error-api'))) {
                     el.focus();
@@ -229,11 +215,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            const btnGuardar = document.getElementById('btn-registrar');
-            if (btnGuardar) {
-                btnGuardar.disabled = true;
-                btnGuardar.innerHTML = 'Creando cuenta...';
-            }
+
         });
     }
 });

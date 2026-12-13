@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#2d2438">
+    <meta name="theme-color" content="#5c4033">
     <title>{% block title %}Módulo Jefatura{% endblock %}</title>
     <link rel="icon" type="image/png" href="{% static 'clinica/img/favicon.png' %}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -29,11 +29,11 @@
                         <a class="nav-link" href="{% url 'crear_profesional' %}">Gestión de Personal</a>
                     </li>
                 </ul>
-                <div class="d-flex align-items-center">
-                    <span class="text-light me-3 fw-bold">Admin: {{ request.user.username|title }}</span>
+                <div class="d-flex flex-wrap align-items-center gap-2 gap-lg-3 mt-2 mt-lg-0">
+                    <span class="text-light text-break fw-bold">Admin: {{ request.user.username|title }}</span>
                     <form method="POST" action="{% url 'logout' %}" class="m-0">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Cerrar Sesión</button>
+                        <button type="submit" class="btn btn-sm btn-outline-light px-3 py-2 text-nowrap">Cerrar sesión</button>
                     </form>
                 </div>
             </div>
@@ -52,7 +52,9 @@
         </div>
     </footer>
 
+    {% include 'clinica/_confirmar.html' %}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'clinica/js/confirmar.js' %}"></script>
     <script src="{% static 'clinica/js/montos.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>

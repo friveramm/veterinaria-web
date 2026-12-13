@@ -14,7 +14,7 @@ class PermisosPorRolTest(BaseTest):
     def test_anonimo_es_enviado_al_login(self):
         urls = [
             reverse('pagina_agendar'), reverse('historial_cliente'), reverse('proximas_citas'),
-            reverse('agregar_mascota_cliente'),
+            reverse('agregar_mascota_cliente'), reverse('mis_mascotas'), reverse('cancelar_cita'),
             reverse('dashboard_veterinario'), reverse('buscador_pacientes'),
             reverse('agregar_mascota_vet'), reverse('dashboard_jefatura'),
             reverse('crear_profesional'), reverse('api_buscar_dueno'),

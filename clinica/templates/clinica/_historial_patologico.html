@@ -1,0 +1,46 @@
+<ul class="list-group mb-0">
+    {% for diagnostico in diagnosticos %}
+        <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2 bg-light">
+            <div class="text-break">
+                <strong class="text-dark">{{ diagnostico.enfermedad.descripcion }}</strong>
+                {% if diagnostico.cita_pendiente_id %}
+                    <span class="d-block small text-primary">Pendiente de guardar la ficha clínica</span>
+                {% else %}
+                    {% if diagnostico.registrado_en %}
+                        <span class="d-block small text-muted">Registrada el {{ diagnostico.registrado_en|date:"d/m/Y" }}</span>
+                    {% else %}
+                        <span class="d-block small text-muted">Fecha de registro no disponible</span>
+                    {% endif %}
+                    {% if diagnostico.retirado_en %}
+                        <span class="d-block small fw-semibold text-primary">Retirada el {{ diagnostico.retirado_en|date:"d/m/Y" }}</span>
+                    {% else %}
+                        <span class="d-block small fw-semibold text-primary">Activa</span>
+                    {% endif %}
+                {% endif %}
+            </div>
+            {% if puede_modificar_diagnosticos and diagnostico.puede_deshacer %}
+                <form method="post" data-confirmar="¿Quieres volver a activar esta patología?" data-confirmar-boton="Deshacer retiro">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="deshacer_retiro">
+                    <input type="hidden" name="diagnostico_id" value="{{ diagnostico.pk }}">
+                    <button type="submit" class="btn btn-outline-primary btn-sm" aria-label="Deshacer retiro de {{ diagnostico.enfermedad.descripcion }}">Deshacer</button>
+                </form>
+            {% elif puede_retirar and not diagnostico.retirado_en %}
+                <form method="post" data-confirmar="{% if diagnostico.cita_pendiente_id %}¿Quieres descartar esta patología pendiente?{% else %}¿Quieres retirar esta patología? Su registro quedará en el expediente con la fecha de retiro.{% endif %}"
+                      data-confirmar-boton="{% if diagnostico.cita_pendiente_id %}Descartar patología{% else %}Retirar patología{% endif %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="quitar_enfermedad">
+                    <input type="hidden" name="enfermedad_id" value="{{ diagnostico.enfermedad_id }}">
+                    {% if diagnostico.pk %}<input type="hidden" name="diagnostico_id" value="{{ diagnostico.pk }}">{% endif %}
+                    {% if diagnostico.cita_pendiente_id %}
+                        <button type="submit" class="btn btn-outline-secondary btn-sm" aria-label="Descartar {{ diagnostico.enfermedad.descripcion }}">Descartar</button>
+                    {% else %}
+                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Retirar {{ diagnostico.enfermedad.descripcion }}">Retirar</button>
+                    {% endif %}
+                </form>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li class="list-group-item text-muted">Sin patologías registradas.</li>
+    {% endfor %}
+</ul>

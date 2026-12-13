@@ -26,6 +26,7 @@ class DuenoAdmin(admin.ModelAdmin):
 class MascotaAdmin(admin.ModelAdmin):
     list_display = ('nombre', 'especie', 'dueno', 'n_chip')
     search_fields = ('nombre', 'n_chip')
+    exclude = ('enfermedades',)
 
 @admin.register(Cita)
 class CitaAdmin(admin.ModelAdmin):

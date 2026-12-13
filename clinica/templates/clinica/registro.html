@@ -33,7 +33,7 @@
                         </div>
                     {% else %}
                         <form method="POST" id="form-registro" class="bg-white p-4 rounded shadow-sm border"
-                            data-url-validacion="{% url 'api_validar_cliente' %}">
+                            novalidate data-enviar-una-vez data-validar-en-vivo data-url-validacion="{% url 'api_validar_cliente' %}">
                             {% csrf_token %}
                             
                             <h6 class="text-primary fw-bold mb-3 border-bottom pb-2">Credenciales de Acceso</h6>
@@ -52,8 +52,8 @@
                             
                             <div class="mb-4">
                                 <label for="input-email" class="form-label text-muted small fw-bold">Correo Electrónico <span class="text-danger">*</span></label>
-                                <input type="email" id="input-email" name="email" class="form-control border-primary" required placeholder="ejemplo@correo.com" maxlength="50" autocomplete="email" spellcheck="false">
-                                <small id="email-feedback" aria-live="polite" class="text-danger d-none fw-bold mt-1">Ingresa un correo válido.</small>
+                                <input type="email" id="input-email" name="email" class="form-control border-primary" required placeholder="ejemplo@correo.com" maxlength="50" autocomplete="email" spellcheck="false" aria-describedby="email-feedback">
+                                <div id="email-feedback" aria-live="polite" class="invalid-feedback"></div>
                             </div>
 
                             <h6 class="text-primary fw-bold mb-3 border-bottom pb-2 mt-5">Datos Personales</h6>
@@ -68,7 +68,7 @@
                                     <label for="input-fono-visible" class="form-label text-muted small fw-bold">Teléfono Móvil <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-light fw-bold text-muted border-primary">+56 9</span>
-                                        <input type="text" id="input-fono-visible" class="form-control border-primary" required placeholder="12345678" maxlength="8">
+                                        <input type="text" id="input-fono-visible" class="form-control border-primary" required placeholder="12345678" maxlength="8" pattern="[0-9]{8}" inputmode="numeric">
                                         <input type="hidden" id="input-fono-oculto" name="fono">
                                     </div>
                                     <small id="fono-feedback" aria-live="polite" class="text-danger d-none fw-bold mt-1">Ingresa exactamente 8 dígitos.</small>
@@ -112,5 +112,6 @@
 {% block extra_js %}
     <script src="{% static 'clinica/js/rut.js' %}"></script>
     <script src="{% static 'clinica/js/validar_rut.js' %}"></script>
-    <script src="{% static 'clinica/js/registro_cliente.js' %}"></script>
+    <script src="{% static 'clinica/js/registro_cliente.js' %}?v=2"></script>
+    <script src="{% static 'clinica/js/formulario.js' %}?v=3"></script>
 {% endblock %}

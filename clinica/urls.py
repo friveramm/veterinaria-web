@@ -7,6 +7,7 @@ urlpatterns = [
     # APIs
     path('api/servicios/', views.obtener_servicios_por_sucursal, name='api_servicios_por_sucursal'),
     path('api/profesionales/', views.obtener_profesionales_por_servicio, name='api_profesionales_por_servicio'),
+    path('api/horas-disponibles/', views.api_horas_disponibles, name='api_horas_disponibles'),
     path('api/validar-profesional/', views.api_validar_datos_profesional, name='api_validar_profesional'),
     path('api/validar-cliente/', views.api_validar_datos_cliente, name='api_validar_cliente'),
     path('api/buscar-dueno/', views.api_buscar_dueno_por_rut, name='api_buscar_dueno'),
@@ -18,8 +19,11 @@ urlpatterns = [
     *[path(ruta, RedirectView.as_view(pattern_name='index', permanent=False)) for ruta in ('inicio', 'inicio/', 'Inicio/')],
     path('agendar/', views.pagina_agendar, name='pagina_agendar'),
     path('mis-atenciones/', views.historial_cliente, name='historial_cliente'),
+    path('cancelar-cita/', views.cancelar_cita_cliente, name='cancelar_cita'),
     path('proximas-citas/', views.proximas_citas, name='proximas_citas'),
     path('registrarse/', views.registro_cliente, name='registro_cliente'),
+    path('mis-mascotas/', views.mis_mascotas, name='mis_mascotas'),
+    path('mis-mascotas/<uuid:mascota_id>/ficha/', views.ficha_mascota_cliente, name='ficha_mascota_cliente'),
     path('nueva-mascota/', views.agregar_mascota_cliente, name='agregar_mascota_cliente'),
 
     # Intranet de Veterinarios

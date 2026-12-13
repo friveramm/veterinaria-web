@@ -56,6 +56,18 @@ class RegistroClienteTest(BaseTest):
         self.crear_dueno(username='otro', rut='123456785')
         self.assert_rechazado(datos_registro(email='OTRO@test.cl'), 'correo electrónico ya está')
 
+    def test_registro_rechaza_correo_sin_formato_valido(self):
+        for correo in ('', 'ana', 'ana@dominio', 'ana..perez@dominio.cl'):
+            with self.subTest(correo=correo):
+                self.assert_rechazado(datos_registro(email=correo), 'correo electrónico válido')
+        self.assertFalse(User.objects.filter(username='nuevo').exists())
+
+    def test_restablecimiento_rechaza_correo_invalido_en_linea(self):
+        url = reverse('password_reset')
+        respuesta = self.client.post(url, {'email': 'ana@dominio'})
+        self.assertContains(respuesta, 'Ingresa un correo electrónico válido.')
+        self.assertContains(respuesta, 'class="form-control is-invalid"')
+
     def test_rut_duplicado(self):
         self.crear_dueno(username='otro', rut='111111111')
         self.assert_rechazado(datos_registro(), 'RUT ya se encuentra registrado')

@@ -456,5 +456,27 @@
             "n_estrellas": 4,
             "descripcion": "Atención cálida y explicaciones muy claras. Volveremos para el próximo control."
         }
+    },
+    {
+        "model": "clinica.diagnostico",
+        "pk": 1,
+        "fields": {
+            "mascota": "91a2b3c4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "enfermedad": 2,
+            "cita_pendiente": null,
+            "registrado_en": "2026-11-10T14:30:00Z",
+            "retirado_en": null
+        }
+    },
+    {
+        "model": "clinica.diagnostico",
+        "pk": 2,
+        "fields": {
+            "mascota": "91a2b3c4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+            "enfermedad": 1,
+            "cita_pendiente": null,
+            "registrado_en": "2026-10-05T13:30:00Z",
+            "retirado_en": "2026-11-10T14:30:00Z"
+        }
     }
 ]

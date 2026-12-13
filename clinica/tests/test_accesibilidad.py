@@ -134,9 +134,9 @@ class MensajesYCopyTest(BaseTest):
 
     def test_advertencias_y_errores_tienen_rol_alert_y_clase_correcta(self):
         self.client.force_login(self.crear_jefe())
-        self.client.post(reverse('dashboard_jefatura'), {'action': 'crear_cargo', 'descripcion': 'Jefe'})
+        self.client.post(reverse('dashboard_jefatura'), {'action': 'crear_cargo', 'descripcion': 'Jefatura'})
         respuesta = self.client.post(reverse('dashboard_jefatura'),
-                                     {'action': 'crear_cargo', 'descripcion': 'jefe'}, follow=True)
+                                     {'action': 'crear_cargo', 'descripcion': 'jefatura'}, follow=True)
         self.assertContains(respuesta, 'alert alert-warning')
         self.assertContains(respuesta, 'role="alert"')
 
@@ -182,3 +182,20 @@ class EsteticaTest(BaseTest):
                     if emoji.search(linea):
                         encontrados.append(f"{archivo.relative_to(raiz)}:{numero}")
         self.assertEqual(encontrados, [])
+
+
+class SinDialogosNativosTest(BaseTest):
+    """Las confirmaciones usan el modal propio: nada de confirm(), alert() ni prompt() del navegador."""
+
+    def test_plantillas_y_scripts_no_usan_dialogos_del_navegador(self):
+        from pathlib import Path
+        raiz = Path(__file__).resolve().parent.parent
+        patron = re.compile(r'\b(?:window\.)?(?:confirm|alert|prompt)\s*\(')
+        usos = [str(a.relative_to(raiz)) for carpeta in ('templates', 'static/clinica/js')
+                for a in (raiz / carpeta).rglob('*') if a.suffix in ('.html', '.js') and patron.search(a.read_text())]
+        self.assertEqual(usos, [])
+
+    def test_las_bases_incluyen_el_modal_de_confirmacion(self):
+        dueno = self.crear_dueno()
+        self.client.force_login(dueno.user)
+        self.assertContains(self.client.get(reverse('proximas_citas')), 'id="modal-confirmar"')

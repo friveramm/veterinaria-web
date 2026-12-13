@@ -18,6 +18,9 @@ RESENAS_EN_PORTADA = 4
 
 def index(request):
     """Inicio público: servicios (6 por página), mejores reseñas y promedio general."""
+    if request.user.is_superuser:
+        return redirect('dashboard_jefatura')
+
     context = {
         'servicios': Paginator(catalogos.listar_servicios_por_nombre(), SERVICIOS_POR_PAGINA).get_page(
             request.GET.get('servicios')),

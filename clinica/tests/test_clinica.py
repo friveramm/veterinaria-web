@@ -2,8 +2,9 @@ import datetime
 import uuid
 
 from django.urls import reverse
+from django.utils import timezone
 
-from clinica.models import Enfermedad, EntradaCita, Feedback
+from clinica.models import Diagnostico, Enfermedad, EntradaCita, Feedback
 
 from .base import BaseTest
 
@@ -14,7 +15,7 @@ class AtencionClinicaTest(BaseTest):
         self.prof = self.crear_profesional()
         self.dueno = self.crear_dueno()
         self.mascota = self.crear_mascota(self.dueno)
-        self.hoy = datetime.date.today()
+        self.hoy = timezone.localdate()
         self.cita = self.crear_cita(self.prof, self.mascota, dia=self.hoy, n_cita=1)
         self.url = reverse('atender_cita', args=[self.cita.id_cita])
         self.client.force_login(self.prof.user)
@@ -43,12 +44,139 @@ class AtencionClinicaTest(BaseTest):
 
     def test_agregar_y_quitar_diagnostico(self):
         enfermedad = Enfermedad.objects.create(descripcion='Otitis')
+        expediente = reverse('historial_clinico', args=[self.mascota.pk])
         self.client.post(self.url, {'action': 'agregar_enfermedad', 'enfermedad_id': enfermedad.pk})
-        self.assertEqual(list(self.mascota.enfermedades.all()), [enfermedad])
+        diagnostico = Diagnostico.objects.get()
+        self.assertIsNone(diagnostico.registrado_en)
+        self.assertFalse(self.mascota.enfermedades.exists())
+        self.assertNotContains(self.client.get(expediente), 'Otitis')
         respuesta = self.client.get(self.url)
+        self.assertContains(respuesta, 'Pendiente de guardar la ficha clínica')
         self.assertEqual(list(respuesta.context['enfermedades_disponibles']), [])
+        self.client.post(self.url, {'action': 'guardar_atencion', 'descripcion': 'Control'})
+        diagnostico.refresh_from_db()
+        self.assertIsNone(diagnostico.cita_pendiente_id)
+        self.assertEqual(timezone.localdate(diagnostico.registrado_en), self.hoy)
+        self.assertEqual(list(self.mascota.enfermedades.all()), [enfermedad])
+        fecha = self.hoy.strftime('%d/%m/%Y')
+        pagina_expediente = self.client.get(expediente)
+        self.assertContains(pagina_expediente, f'Registrada el {fecha}')
+        self.assertNotContains(pagina_expediente, 'aria-label="Retirar Otitis"')
+        self.assertContains(self.client.get(self.url), 'aria-label="Retirar Otitis"')
+        datos_retiro = {'action': 'quitar_enfermedad', 'enfermedad_id': enfermedad.pk, 'diagnostico_id': diagnostico.pk}
+        self.assertEqual(self.client.post(expediente, datos_retiro).status_code, 403)
+        diagnostico.refresh_from_db()
+        self.assertIsNone(diagnostico.retirado_en)
+        retiro = self.client.post(self.url, datos_retiro)
+        self.assertEqual(self.mensajes(retiro), [])
+        diagnostico.refresh_from_db()
+        self.assertEqual(timezone.localdate(diagnostico.retirado_en), self.hoy)
+        self.assertFalse(self.mascota.enfermedades.exists())
+        for url in [self.url, expediente]:
+            pagina = self.client.get(url)
+            self.assertContains(pagina, f'Registrada el {fecha}')
+            self.assertContains(pagina, f'Retirada el {fecha}')
+            self.assertContains(pagina, 'Deshacer retiro de Otitis')
+
+        datos = {'action': 'deshacer_retiro', 'diagnostico_id': diagnostico.pk}
+        self.client.post(expediente, datos)
+        self.client.post(expediente, datos)
+        activo = Diagnostico.objects.get(retirado_en__isnull=True)
+        self.assertEqual(activo.pk, diagnostico.pk)
+        self.assertEqual(activo.registrado_en, diagnostico.registrado_en)
+        self.assertEqual(list(self.mascota.enfermedades.all()), [enfermedad])
+        self.assertEqual(Diagnostico.objects.count(), 1)
+        self.assertNotContains(self.client.get(expediente), f'Retirada el {fecha}')
+        self.assertNotContains(self.client.get(expediente), 'Deshacer retiro de Otitis')
+
+    def test_oculta_retiro_ya_deshecho_por_version_anterior(self):
+        enfermedad = Enfermedad.objects.create(descripcion='Otitis')
+        self.mascota.enfermedades.add(enfermedad)
+        Diagnostico.objects.create(mascota=self.mascota, enfermedad=enfermedad, retirado_en=timezone.now())
+        Diagnostico.objects.create(mascota=self.mascota, enfermedad=enfermedad)
+        for url in [self.url, reverse('historial_clinico', args=[self.mascota.pk])]:
+            pagina = self.client.get(url)
+            self.assertEqual(len(pagina.context['diagnosticos']), 1)
+            self.assertNotContains(pagina, 'Retirada el')
+
+    def test_descartar_pendiente_no_crea_un_retiro(self):
+        enfermedad = Enfermedad.objects.create(descripcion='Otitis')
+        self.client.post(self.url, {'action': 'agregar_enfermedad', 'enfermedad_id': enfermedad.pk})
+        diagnostico = Diagnostico.objects.get()
+        self.client.post(self.url, {'action': 'quitar_enfermedad', 'enfermedad_id': enfermedad.pk,
+                                    'diagnostico_id': diagnostico.pk})
+        self.client.post(self.url, {'action': 'guardar_atencion', 'descripcion': 'Control'})
+        self.assertFalse(Diagnostico.objects.exists())
+
+    def test_retiro_anterior_a_fechas_conserva_fecha_desconocida(self):
+        enfermedad = Enfermedad.objects.create(descripcion='Otitis')
+        self.mascota.enfermedades.add(enfermedad)
+        expediente = reverse('historial_clinico', args=[self.mascota.pk])
+        self.assertContains(self.client.get(expediente), 'Fecha de registro no disponible')
+        self.client.post(self.url, {'action': 'guardar_atencion', 'descripcion': 'Control'})
         self.client.post(self.url, {'action': 'quitar_enfermedad', 'enfermedad_id': enfermedad.pk})
-        self.assertEqual(self.mascota.enfermedades.count(), 0)
+        retirado = Diagnostico.objects.get()
+        self.assertIsNone(retirado.registrado_en)
+        self.assertIsNotNone(retirado.retirado_en)
+        self.client.post(self.url, {'action': 'agregar_enfermedad', 'enfermedad_id': enfermedad.pk})
+        self.client.post(self.url, {'action': 'guardar_atencion', 'descripcion': 'Control'})
+        self.assertEqual(Diagnostico.objects.count(), 2)
+        self.assertTrue(Diagnostico.objects.filter(retirado_en__isnull=True, registrado_en__isnull=False).exists())
+
+    def test_registra_una_sugerencia_del_catalogo_por_nombre(self):
+        enfermedad = Enfermedad.objects.create(descripcion='Otitis Externa')
+        pagina = self.client.get(self.url)
+        self.assertContains(pagina, 'list="catalogo-patologias"')
+        self.assertContains(pagina, '<option value="Otitis Externa"></option>', html=True)
+        propuesta = self.client.post(self.url, {'action': 'agregar_enfermedad', 'patologia_catalogo': 'Otitis'})
+        self.assertContains(propuesta, '«Otitis» no está en el catálogo.')
+        self.assertFalse(Diagnostico.objects.exists())
+        self.client.post(self.url, {'action': 'agregar_enfermedad', 'patologia_catalogo': 'Otitis Externa'})
+        self.assertEqual(Diagnostico.objects.get(cita_pendiente=self.cita).enfermedad, enfermedad)
+        self.assertFalse(self.mascota.enfermedades.exists())
+
+    def test_propone_crear_catalogo_y_solo_agrega_al_confirmar(self):
+        self.assertContains(self.client.get(self.url), 'Buscar en el catálogo')
+        propuesta = self.client.post(self.url, {'action': 'agregar_enfermedad', 'patologia_catalogo': '  Alergia  estacional '})
+        self.assertContains(propuesta, '¿Quieres crearla y agregarla a esta consulta?')
+        self.assertContains(propuesta, 'value="Alergia estacional"')
+        self.assertFalse(Enfermedad.objects.exists())
+        self.assertFalse(Diagnostico.objects.exists())
+
+        confirmacion = self.client.post(self.url, {'action': 'crear_enfermedad', 'nombre_patologia': 'Alergia estacional'})
+        self.assertRedirects(confirmacion, self.url)
+        pendiente = Diagnostico.objects.get(cita_pendiente=self.cita)
+        self.assertEqual(pendiente.enfermedad.descripcion, 'Alergia estacional')
+        self.assertIsNone(pendiente.registrado_en)
+        self.assertFalse(self.mascota.enfermedades.exists())
+
+    def test_crea_patologia_y_reutiliza_su_nombre_en_reintentos(self):
+        for nombre in ['  Otitis   Externa  ', 'otitis externa']:
+            respuesta = self.client.post(self.url, {'action': 'crear_enfermedad', 'nombre_patologia': nombre})
+            self.assertRedirects(respuesta, self.url)
+        enfermedad = Enfermedad.objects.get()
+        self.assertEqual(enfermedad.descripcion, 'Otitis Externa')
+        self.assertEqual(Diagnostico.objects.get(cita_pendiente=self.cita).enfermedad, enfermedad)
+        self.assertFalse(self.mascota.enfermedades.exists())
+
+    def test_rechaza_nombres_de_patologia_invalidos(self):
+        for nombre in ['  ', 'x' * 101, 'Otitis\x00']:
+            with self.subTest(nombre=nombre):
+                respuesta = self.client.post(self.url, {'action': 'crear_enfermedad', 'nombre_patologia': nombre})
+                self.assertTrue(any('nombre de patología válido' in mensaje for mensaje in self.mensajes(respuesta)))
+        self.assertFalse(Enfermedad.objects.exists())
+
+    def test_rechaza_crear_patologia_en_consulta_ajena_o_cerrada(self):
+        datos = {'action': 'crear_enfermedad', 'nombre_patologia': 'Otitis Externa'}
+        cerrada = self.crear_cita(self.prof, self.mascota, n_cita=2, con_entrada=True,
+                                  dia=self.hoy - datetime.timedelta(days=1))
+        url_cerrada = reverse('atender_cita', args=[cerrada.pk])
+        self.assertNotContains(self.client.get(url_cerrada), 'Crear patología')
+        self.assertEqual(self.client.post(url_cerrada, datos).status_code, 403)
+        otro = self.crear_profesional(username='vet2', rut='222222222')
+        self.client.force_login(otro.user)
+        self.assertEqual(self.client.post(self.url, datos).status_code, 403)
+        self.assertFalse(Enfermedad.objects.exists())
 
     def test_dashboard_muestra_solo_citas_de_hoy_del_profesional(self):
         self.crear_cita(self.prof, self.mascota, hora='12:00', n_cita=2,

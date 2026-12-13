@@ -57,6 +57,16 @@
                                     </h5>
                                 </div>
                             </div>
+                            {% if not c.entrada %}
+                                <div class="card-footer bg-transparent border-0 px-4 pb-4 pt-0">
+                                    <form method="POST" action="{% url 'cancelar_cita' %}" class="m-0" data-enviar-una-vez data-confirmar-boton="Cancelar cita"
+                                          data-confirmar="¿Cancelar la cita de {{ c.mascota.nombre }} del {{ c.dia|date:'d/m/Y' }} a las {{ c.hora|time:'H:i' }}? Esta acción no se puede deshacer.">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="cita_id" value="{{ c.id_cita }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm fw-bold" data-texto-enviando="Cancelando…">Cancelar cita</button>
+                                    </form>
+                                </div>
+                            {% endif %}
                         </div>
                     </div>
                 {% endfor %}
@@ -69,4 +79,8 @@
             </div>
         {% endif %}
     </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'clinica/js/formulario.js' %}"></script>
 {% endblock %}

@@ -1,9 +1,74 @@
-/* TEMA GLOBAL DE LA CLÍNICA (MORADO OSCURO CORPORATIVO Y GRIS) */
+/* TEMA GLOBAL DE LA CLÍNICA (CAFÉ Y BEIGE, PALETA CÁLIDA) */
 :root {
-    --bs-primary: #2d2438;
-    /* Morado oscuro base */
-    --bs-primary-rgb: 45, 36, 56;
+    --cafe: #5c4033;
+    --cafe-hover: #75533f;
+    --cafe-oscuro: #3b2a21;
+    --beige: #f4ece0;
+    --crema: #fffaf2;
+    --dorado: #d9a441;
+    --bs-primary: #5c4033;
+    --bs-primary-rgb: 92, 64, 51;
+    --bs-light-rgb: 244, 236, 224;
+    --bs-body-bg: #f4ece0;
+    --bs-body-color: #3b2a21;
+    --bs-border-color: #e3d5c1;
 }
+
+.bg-light { background-color: var(--beige) !important; }
+.bg-white { background-color: var(--crema) !important; }
+
+/* Colores semánticos y de texto en tonos cálidos (contraste mínimo 4,5:1 sobre beige y crema) */
+:root {
+    --bs-secondary-color: #6f5a4d;
+    --bs-emphasis-color: #3b2a21;
+    --bs-link-color: #5c4033;
+    --bs-link-color-rgb: 92, 64, 51;
+    --bs-link-hover-color: #3b2a21;
+    --bs-link-hover-color-rgb: 59, 42, 33;
+    --bs-success: #5b6b34;
+    --bs-success-rgb: 91, 107, 52;
+    --bs-danger: #a4402b;
+    --bs-danger-rgb: 164, 64, 43;
+    --bs-warning: #d9a441;
+    --bs-warning-rgb: 217, 164, 65;
+    --bs-info: #c9a27a;
+    --bs-info-rgb: 201, 162, 122;
+    --bs-secondary: #7d6a5d;
+    --bs-secondary-rgb: 125, 106, 93;
+    --bs-dark: #3b2a21;
+    --bs-dark-rgb: 59, 42, 33;
+}
+
+.text-muted { color: var(--bs-secondary-color) !important; }
+.text-dark { color: var(--cafe-oscuro) !important; }
+.text-secondary { color: var(--bs-secondary) !important; }
+.text-warning { color: #c4891f !important; }
+.bg-dark { background-color: var(--cafe-oscuro) !important; }
+.border { border-color: var(--bs-border-color) !important; }
+
+.btn-success { --bs-btn-bg: #5b6b34; --bs-btn-border-color: #5b6b34; --bs-btn-hover-bg: #4a5829; --bs-btn-hover-border-color: #4a5829; --bs-btn-active-bg: #4a5829; --bs-btn-active-border-color: #4a5829; }
+.btn-danger { --bs-btn-bg: #a4402b; --bs-btn-border-color: #a4402b; --bs-btn-hover-bg: #873420; --bs-btn-hover-border-color: #873420; --bs-btn-active-bg: #873420; --bs-btn-active-border-color: #873420; }
+.btn-outline-danger { --bs-btn-color: #a4402b; --bs-btn-border-color: #a4402b; --bs-btn-hover-bg: #a4402b; --bs-btn-hover-border-color: #a4402b; --bs-btn-active-bg: #a4402b; --bs-btn-active-border-color: #a4402b; }
+.btn-warning { --bs-btn-color: #3b2a21; --bs-btn-bg: #d9a441; --bs-btn-border-color: #d9a441; --bs-btn-hover-color: #3b2a21; --bs-btn-hover-bg: #e3b45c; --bs-btn-hover-border-color: #e3b45c; --bs-btn-active-bg: #e3b45c; --bs-btn-active-border-color: #e3b45c; }
+.btn-info { --bs-btn-color: #3b2a21; --bs-btn-bg: #c9a27a; --bs-btn-border-color: #c9a27a; --bs-btn-hover-color: #3b2a21; --bs-btn-hover-bg: #d6b490; --bs-btn-hover-border-color: #d6b490; --bs-btn-active-bg: #d6b490; --bs-btn-active-border-color: #d6b490; }
+.btn-secondary { --bs-btn-bg: #7d6a5d; --bs-btn-border-color: #7d6a5d; --bs-btn-hover-bg: #675548; --bs-btn-hover-border-color: #675548; --bs-btn-active-bg: #675548; --bs-btn-active-border-color: #675548; }
+.btn-outline-secondary { --bs-btn-color: #6f5a4d; --bs-btn-border-color: #b9a592; --bs-btn-hover-bg: #7d6a5d; --bs-btn-hover-border-color: #7d6a5d; --bs-btn-active-bg: #7d6a5d; --bs-btn-active-border-color: #7d6a5d; --bs-btn-disabled-color: #6f5a4d; --bs-btn-disabled-border-color: #cdbca9; }
+.btn-light { --bs-btn-color: #5c4033; --bs-btn-bg: #fffaf2; --bs-btn-border-color: #fffaf2; --bs-btn-hover-color: #3b2a21; --bs-btn-hover-bg: #f4ece0; --bs-btn-hover-border-color: #f4ece0; }
+
+.badge.bg-warning { color: #3b2a21 !important; }
+.badge.bg-light { background-color: var(--crema) !important; }
+.table { --bs-table-hover-bg: rgba(92, 64, 51, 0.06); --bs-table-striped-bg: rgba(92, 64, 51, 0.04); }
+.table-light { --bs-table-bg: #ebdfcd; --bs-table-color: #3b2a21; --bs-table-border-color: #dccbb2; }
+.table-dark { --bs-table-bg: #3b2a21; --bs-table-border-color: #54402f; }
+.list-group-item { background-color: var(--crema); border-color: var(--bs-border-color); }
+.alert-light, .alert-secondary { --bs-alert-bg: #efe4d2; --bs-alert-color: #5c4033; --bs-alert-border-color: #e3d5c1; }
+.alert-warning { --bs-alert-bg: #f7e8c8; --bs-alert-color: #6b4a12; --bs-alert-border-color: #ecd49b; }
+.alert-danger { --bs-alert-bg: #f4ddd5; --bs-alert-color: #7a2f1f; --bs-alert-border-color: #e6bcae; }
+/* Las cards se distinguen del fondo beige: relleno crema, borde fino y sombra cálida */
+:root { --bs-box-shadow-sm: 0 2px 10px rgba(92, 64, 51, 0.14); --bs-box-shadow: 0 6px 20px rgba(92, 64, 51, 0.16); }
+.card { --bs-card-bg: var(--crema); border: 1px solid #dccbb2 !important; }
+.form-control, .form-select { background-color: #fffdf9; border-color: #d9c8b1; color: #3b2a21; }
+.form-control:focus, .form-select:focus { border-color: var(--cafe); box-shadow: 0 0 0 0.25rem rgba(217, 164, 65, 0.3); }
 
 /* Sobrescribir botones */
 .btn-primary {
@@ -13,9 +78,9 @@
 }
 
 .btn-primary:hover {
-    background-color: #423552 !important;
-    /* Un tono sutilmente más CLARO para el hover (ya que la base es muy oscura) */
-    border-color: #423552 !important;
+    background-color: var(--cafe-hover) !important;
+    /* Tono más claro para el hover */
+    border-color: var(--cafe-hover) !important;
 }
 
 .btn-outline-primary {
@@ -38,7 +103,7 @@
 .btn-outline-light:hover {
     background-color: #ffffff !important;
     color: var(--bs-primary) !important;
-    /* Al hacer hover, el fondo es blanco y el texto se vuelve morado oscuro */
+    /* Al hacer hover, el fondo es blanco y el texto se vuelve café */
 }
 
 /* Sobrescribir fondos, bordes y textos */
@@ -68,7 +133,7 @@
 .rating-stars label {
     cursor: pointer;
     font-size: 2.5rem;
-    color: #ddd;
+    color: #dccbb2;
     padding: 0 5px;
     transition: color 0.2s;
 }
@@ -76,21 +141,21 @@
 .rating-stars input:checked~label,
 .rating-stars label:hover,
 .rating-stars label:hover~label {
-    color: #ffc107;
+    color: #d9a441;
 }
 
 .star-filled {
-    color: #ffc107;
+    color: #d9a441;
 }
 
 .star-empty {
-    color: #ddd;
+    color: #dccbb2;
 }
 
 /* PARA LÍNEA DE TIEMPO (HISTORIAL MÉDICO) */
 .timeline {
     border-left: 3px solid var(--bs-primary);
-    /* Ahora es morado oscuro */
+    
     padding-left: 20px;
     margin-left: 10px;
 }
@@ -113,35 +178,58 @@
 
 /* INDEX */
 .hero-section {
-    /* Degradado morado oscuro hacia un tono casi negro */
-    background: linear-gradient(135deg, #2d2438 0%, #15111a 100%);
+    background: linear-gradient(135deg, var(--cafe) 0%, var(--cafe-oscuro) 100%);
     color: white;
     padding: 50px 0;
 }
 
-.service-card {
-    transition: transform 0.3s shadow 0.3s;
+/* Aparición al hacer scroll (revelar.js): sube con un leve rebote; sin JS todo queda visible */
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(28px) scale(0.96); }
+    to { opacity: 1; transform: none; }
 }
 
-.service-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+html.con-js .revelar { opacity: 0; }
+
+html.con-js .revelar.visible {
+    opacity: 1;
+    animation: aparecer 0.75s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
 }
+
+/* Hover de las cards de la portada (solo /Inicio): se elevan con una sombra café suave */
+.card-animada {
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.card-animada:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(92, 64, 51, 0.15) !important;
+}
+
+.retraso-1 { animation-delay: 0.12s !important; }
+.retraso-2 { animation-delay: 0.24s !important; }
+.row > :nth-child(2) > .revelar { animation-delay: 0.1s !important; }
+.row > :nth-child(3) > .revelar { animation-delay: 0.2s !important; }
+.row > :nth-child(4) > .revelar { animation-delay: 0.1s !important; }
+.row > :nth-child(5) > .revelar { animation-delay: 0.2s !important; }
+.row > :nth-child(6) > .revelar { animation-delay: 0.3s !important; }
+.flex-column > :nth-child(2).revelar { animation-delay: 0.12s !important; }
+.flex-column > :nth-child(3).revelar { animation-delay: 0.24s !important; }
+.flex-column > :nth-child(4).revelar { animation-delay: 0.36s !important; }
 
 /* FOOTER */
 .footer-custom {
-    background-color: #2d2438;
-    /* La línea ahora es dorada para generar contraste con el fondo oscuro */
-    border-top: 4px solid #ffc107;
+    background-color: var(--cafe-oscuro);
+    border-top: 4px solid var(--dorado);
 }
 
 .footer-custom p.small {
-    color: #bfa8d9 !important;
+    color: #d8c3a5 !important;
 }
 
 /* Para Intranet Veterinaria */
 .bg-dark-purple {
-    background-color: #2d2438 !important;
+    background-color: var(--cafe) !important;
     color: white !important;
 }
 
@@ -160,8 +248,7 @@
     bottom: 5px;
     /* Altura de la línea respecto al borde inferior */
     left: 0;
-    background-color: #ffc107;
-    /* Color dorado de contraste */
+    background-color: var(--dorado);
     transform: scaleX(0);
     transform-origin: bottom right;
     transition: transform 0.3s ease-out;
@@ -180,13 +267,42 @@
 
 /* Color del nombre del paciente en consulta */
 .nombre-mascota-highlight {
-    color: rgba(128, 162, 8, 0.86) !important;
+    color: var(--crema);
+}
+
+.dropdown-menu-patologias {
+    --bs-dropdown-bg: var(--crema);
+    --bs-dropdown-border-color: var(--bs-border-color);
+    --bs-dropdown-link-color: var(--cafe-oscuro);
+    --bs-dropdown-link-hover-bg: var(--beige);
+    --bs-dropdown-link-active-bg: var(--cafe);
+    max-height: 14rem;
+    overflow-y: auto;
+}
+
+.servicios-registrados {
+    max-height: min(26rem, 60vh);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding-inline-end: 0.5rem;
+}
+
+.estado-semana-laboral {
+    min-block-size: 1.5em;
+}
+
+@media (min-width: 992px) {
+    .servicios-registrados {
+        flex: 1 1 0;
+        max-height: none;
+        contain: size;
+    }
 }
 
 /* UX/UI: interacción táctil, números alineados y movimiento reducido */
 a, button, .btn, input, select, textarea, label { touch-action: manipulation; }
 .monto-formatear { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 3px solid #0d6efd; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--dorado); outline-offset: 2px; }
 .btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible { outline-offset: 0; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -200,7 +316,5 @@ a, button, .btn, input, select, textarea, label { touch-action: manipulation; }
 /* Paginación de servicios de la portada */
 .flecha-servicios { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.6rem; line-height: 1; padding: 0; }
 #servicios { scroll-margin-top: 5rem; }
-
-.estado-semana-laboral {
-    min-block-size: 1.5em;
-}
+/* La grilla conserva el alto de una página completa: las filas no se estiran para llenarlo */
+#servicios .row { align-content: flex-start; }

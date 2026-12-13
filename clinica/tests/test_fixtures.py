@@ -4,7 +4,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from clinica.models import (
-    Cita, ConfiguracionClinica, DetalleCita, Dueno, EntradaCita, Feedback, Ficha, HorarioLaboral, Mascota, Profesional, Servicio,
+    Cita, ConfiguracionClinica, DetalleCita, Diagnostico, Dueno, EntradaCita, Feedback, Ficha, HorarioLaboral, Mascota, Profesional, Servicio,
 )
 from clinica.services.mascotas import registrar_mascota
 
@@ -18,7 +18,7 @@ class FixturesDeDemostracionTest(TestCase):
 
     def test_los_datos_cumplen_las_reglas_del_modelo(self):
         """Cada objeto pasa full_clean(): horarios del profesional, servicios de la sucursal, sin choques, etc."""
-        for modelo in (ConfiguracionClinica, Servicio, HorarioLaboral, Profesional, Dueno, Mascota, Ficha, Cita, DetalleCita, EntradaCita, Feedback):
+        for modelo in (ConfiguracionClinica, Servicio, HorarioLaboral, Profesional, Dueno, Mascota, Ficha, Cita, DetalleCita, EntradaCita, Diagnostico, Feedback):
             for objeto in modelo.objects.all():
                 with self.subTest(modelo=modelo.__name__, objeto=str(objeto)):
                     objeto.full_clean()
@@ -86,7 +86,11 @@ class FixturesDeDemostracionTest(TestCase):
         self.assertEqual(len(self.client.get(buscar, {'q': 'Luna'}).context['resultados']), 1)
         self.assertEqual(len(self.client.get(buscar, {'q': '112223'}).context['resultados']), 2)  # por RUT de la dueña
         luna = Mascota.objects.get(nombre='Luna')
-        self.assertEqual(len(self.client.get(reverse('historial_clinico', args=[luna.id_mascota])).context['historial']), 2)
+        expediente = self.client.get(reverse('historial_clinico', args=[luna.id_mascota]))
+        self.assertEqual(len(expediente.context['historial']), 2)
+        self.assertContains(expediente, 'Registrada el 10/11/2026')
+        self.assertContains(expediente, 'Retirada el 10/11/2026')
+        self.assertEqual(list(luna.enfermedades.values_list('descripcion', flat=True)), ['Otitis Externa'])
         atencion = self.client.get(reverse('atender_cita', args=[Cita.objects.get(n_cita=1).id_cita]))
         self.assertEqual(atencion.status_code, 200)
         self.assertFalse(atencion.context['puede_editar'])

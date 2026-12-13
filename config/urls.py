@@ -15,16 +15,20 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, PasswordResetView
 from django.urls import include, path, re_path
 
 from clinica.decorators import limitar_peticiones
+from clinica.forms import CorreoRestablecimientoForm
 from clinica.views import error_404_view
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     # Login con límite de intentos por IP (fuerza bruta); el resto de rutas de auth son las de Django.
     path('accounts/login/', limitar_peticiones('login', maximo=10, ventana=300, metodos=('POST',))(LoginView.as_view()), name='login'),
+    path('accounts/password_reset/', limitar_peticiones('restablecer_contrasena', maximo=10, ventana=600, metodos=('POST',))(
+        PasswordResetView.as_view(form_class=CorreoRestablecimientoForm, template_name='clinica/restablecer_contrasena.html')),
+        name='password_reset'),
     path('accounts/', include('django.contrib.auth.urls')), 
     path('', include('clinica.urls')),
     # Ruta final: las URL inexistentes muestran la página 404 propia también con DEBUG=True. Solo atrapa

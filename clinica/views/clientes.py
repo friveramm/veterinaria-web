@@ -6,11 +6,13 @@ from django.db import IntegrityError
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST, require_safe
 
 from ..decorators import dueno_required
 from ..repositories import catalogos, citas, mascotas
 from ..services.agendamiento import agendar_cita
 from ..services.calificaciones import calificar_cita
+from ..services.cancelacion import cancelar_cita
 from ..services.errores import CitaYaCalificada, ErrorDeNegocio, mensaje_de_validacion
 from ..services.mascotas import registrar_mascota
 
@@ -43,9 +45,14 @@ def pagina_agendar(request):
         except IntegrityError:
             messages.error(request, "No se pudo reservar la cita porque otra reserva se registró al mismo tiempo. Intenta nuevamente.")
 
+    mascotas_dueno = mascotas.mascotas_de_dueno(dueno)
+    # Solo se fija la mascota si pertenece al cliente (llega desde "Mis Mascotas")
+    elegida = str(request.GET.get('mascota', ''))
+    mascota_fija = next((m for m in mascotas_dueno if str(m.id_mascota) == elegida), None)
     context = {
         'sucursales': catalogos.listar_sucursales(),
-        'mascotas': mascotas.mascotas_de_dueno(dueno),
+        'mascotas': mascotas_dueno,
+        'mascota_fija': mascota_fija,
     }
     return render(request, 'clinica/agendar.html', context)
 
@@ -91,6 +98,41 @@ def proximas_citas(request):
     citas_futuras = citas.proximas_citas_de_dueno(request.user.perfil_dueno, hoy)
 
     return render(request, 'clinica/proximas_citas.html', {'citas': citas_futuras, 'hoy': hoy})
+
+
+@login_required
+@dueno_required
+@require_POST
+def cancelar_cita_cliente(request):
+    """Cancela una próxima cita del cliente (solo las suyas, futuras y sin atender)."""
+    try:
+        cita = cancelar_cita(dueno=request.user.perfil_dueno, cita_id=request.POST.get('cita_id'))
+        messages.success(request, f"La cita de {cita.mascota.nombre} del {cita.dia:%d/%m/%Y} fue cancelada.")
+    except ErrorDeNegocio as e:
+        messages.error(request, str(e))
+    except (Http404, ValidationError):
+        messages.error(request, "La cita seleccionada no existe.")
+    return redirect('proximas_citas')
+
+
+@login_required
+@dueno_required
+def mis_mascotas(request):
+    """Mascotas registradas del cliente con los datos de su ficha."""
+    return render(request, 'clinica/mis_mascotas.html',
+                  {'mascotas': mascotas.mascotas_con_ficha_de_dueno(request.user.perfil_dueno)})
+
+
+@login_required
+@dueno_required
+@require_safe
+def ficha_mascota_cliente(request, mascota_id):
+    """Ficha clínica de una mascota del cliente, con diagnósticos y atenciones guardados."""
+    mascota = mascotas.obtener_mascota_con_ficha_del_dueno_o_404(request.user.perfil_dueno, mascota_id)
+    return render(request, 'clinica/ficha_mascota_cliente.html', {
+        'mascota': mascota, 'diagnosticos': mascotas.historial_patologico(mascota),
+        'historial': citas.historial_clinico_de(mascota),
+    })
 
 
 @login_required

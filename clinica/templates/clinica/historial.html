@@ -3,14 +3,10 @@
 
 {% block title %}Historial Clínico - {{ mascota.nombre }}{% endblock %}
 
-{% block extra_css %}
-    <link href="{% static 'clinica/css/estilos.css' %}" rel="stylesheet">
-{% endblock %}
-
 {% block content %}
     <div class="container my-5">
         
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
             <h2 class="text-primary">Expediente Clínico</h2>
             <div>
                 <a href="{% url 'buscador_pacientes' %}" class="btn btn-outline-primary me-2">Buscar Otro</a>
@@ -31,16 +27,8 @@
                             <li class="mb-2"><strong>Contacto:</strong> {{ mascota.dueno.fono }}</li>
                         </ul>
                         
-                        <h6 class="mt-4 text-danger fw-bold">Patologías:</h6>
-                        {% if mascota.enfermedades.all %}
-                            <div class="d-flex flex-wrap gap-1">
-                                {% for enf in mascota.enfermedades.all %}
-                                    <span class="badge bg-danger">{{ enf.descripcion }}</span>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            <span class="text-muted small">Sin patologías registradas.</span>
-                        {% endif %}
+                        <h5 class="mt-4 text-dark fw-bold">Patologías</h5>
+                        {% include 'clinica/_historial_patologico.html' %}
                     </div>
                 </div>
             </div>

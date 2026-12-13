@@ -1,6 +1,6 @@
 from django.urls import reverse
 
-from clinica.models import Ficha, Mascota
+from clinica.models import Diagnostico, Enfermedad, Ficha, Mascota
 
 from .base import BaseTest
 
@@ -172,3 +172,79 @@ class MascotaRepetidaTest(BaseTest):
         self.assertContains(pagina, 'js/validar_mascota.js')
         self.assertContains(pagina, 'js/formulario.js')
         self.assertContains(pagina, 'data-enviar-una-vez')
+
+
+class MisMascotasTest(BaseTest):
+    def test_lista_solo_las_mascotas_del_cliente(self):
+        dueno, otro = self.crear_dueno(), self.crear_dueno('cli2', '111111111')
+        self.crear_mascota(dueno, 'Rex')
+        self.crear_mascota(otro, 'Ajena')
+        self.client.force_login(dueno.user)
+        respuesta = self.client.get(reverse('mis_mascotas'))
+        self.assertContains(respuesta, 'Rex')
+        self.assertNotContains(respuesta, 'Ajena')
+
+    def test_sin_mascotas_invita_a_registrar(self):
+        self.client.force_login(self.crear_dueno().user)
+        self.assertContains(self.client.get(reverse('mis_mascotas')), 'Aún no tienes mascotas')
+
+    def test_ver_ficha_muestra_solo_el_historial_guardado_de_esa_mascota(self):
+        dueno = self.crear_dueno()
+        rex = self.crear_mascota(dueno, 'Rex')
+        otra = self.crear_mascota(dueno, 'Luna')
+        Ficha.objects.create(mascota=rex, n_ficha=42)
+        profesional = self.crear_profesional()
+        self.crear_cita(profesional, rex, con_entrada=True)
+        cita_otra = self.crear_cita(profesional, otra, hora='11:00', n_cita=2, con_entrada=True)
+        cita_otra.entrada.descripcion = 'Atención de otra mascota'
+        cita_otra.entrada.save()
+        pendiente = self.crear_cita(profesional, rex, hora='12:00', n_cita=3)
+        otitis = Enfermedad.objects.create(descripcion='Otitis externa')
+        rex.enfermedades.add(otitis)
+        Diagnostico.objects.create(mascota=rex, cita_pendiente=pendiente,
+                                   enfermedad=Enfermedad.objects.create(descripcion='Diagnóstico pendiente'))
+
+        self.client.force_login(dueno.user)
+        listado = self.client.get(reverse('mis_mascotas'))
+        self.assertContains(listado, 'Ver ficha de Rex')
+        self.assertNotContains(listado, 'Ver ficha de Luna')
+        ficha = self.client.get(reverse('ficha_mascota_cliente', args=[rex.pk]))
+        for texto in ('Ficha clínica de Rex', 'Ficha N° 42', 'Control', 'Otitis externa'):
+            self.assertContains(ficha, texto)
+        for texto in ('Atención de otra mascota', 'Diagnóstico pendiente', 'Retirar Otitis externa'):
+            self.assertNotContains(ficha, texto)
+
+    def test_ficha_solo_disponible_para_el_dueno_y_cuando_existe(self):
+        dueno, otro = self.crear_dueno(), self.crear_dueno('cli2', '111111111')
+        propia = self.crear_mascota(dueno)
+        ajena = self.crear_mascota(otro)
+        Ficha.objects.create(mascota=ajena, n_ficha=42)
+        url_ajena = reverse('ficha_mascota_cliente', args=[ajena.pk])
+        self.assertEqual(self.client.get(url_ajena).status_code, 302)
+        self.client.force_login(dueno.user)
+        self.assertEqual(self.client.get(url_ajena).status_code, 404)
+        url_propia = reverse('ficha_mascota_cliente', args=[propia.pk])
+        self.assertEqual(self.client.get(url_propia).status_code, 404)
+        Ficha.objects.create(mascota=propia, n_ficha=43)
+        self.assertEqual(self.client.post(url_propia).status_code, 405)
+
+    def test_veterinario_es_enviado_a_su_intranet(self):
+        self.client.force_login(self.crear_profesional().user)
+        respuesta = self.client.get(reverse('mis_mascotas'))
+        self.assertRedirects(respuesta, reverse('dashboard_veterinario'), fetch_redirect_response=False)
+
+    def test_agendar_desde_una_mascota_la_deja_fija(self):
+        dueno = self.crear_dueno()
+        mascota = self.crear_mascota(dueno, 'Rex')
+        self.client.force_login(dueno.user)
+        respuesta = self.client.get(reverse('pagina_agendar'), {'mascota': mascota.id_mascota})
+        self.assertContains(respuesta, f'<input type="hidden" name="mascota" value="{mascota.id_mascota}">')
+        self.assertContains(respuesta, 'disabled')
+
+    def test_agendar_ignora_mascota_ajena(self):
+        dueno, otro = self.crear_dueno(), self.crear_dueno('cli2', '111111111')
+        ajena = self.crear_mascota(otro, 'Ajena')
+        self.client.force_login(dueno.user)
+        respuesta = self.client.get(reverse('pagina_agendar'), {'mascota': ajena.id_mascota})
+        self.assertNotContains(respuesta, 'Ajena')
+        self.assertNotContains(respuesta, 'type="hidden" name="mascota"')

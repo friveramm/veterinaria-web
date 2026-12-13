@@ -28,11 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // 2. Controlar la activación del botón de actualización (si existe en pantalla)
             if (btnActualizar) {
-                if (textarea.value === valorInicial) {
-                    btnActualizar.disabled = true;
-                } else {
-                    btnActualizar.disabled = false;
-                }
+                btnActualizar.disabled = textarea.value === valorInicial && !btnActualizar.hasAttribute('data-diagnosticos-pendientes');
             }
         });
     }

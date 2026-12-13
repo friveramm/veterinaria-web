@@ -1,0 +1,41 @@
+<form method="post" class="bg-light p-3 rounded border" data-enviar-una-vez
+      data-confirmar="¿Quieres dejar esta patología pendiente de guardar con la ficha clínica?" data-confirmar-boton="Agregar diagnóstico">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="agregar_enfermedad">
+    <div class="mb-3 position-relative">
+        <label for="patologia-catalogo" class="form-label fw-semibold">Buscar en el catálogo</label>
+        <input type="text" class="form-control" id="patologia-catalogo" name="patologia_catalogo"
+               list="catalogo-patologias" placeholder="Escribe el nombre de una patología" autocomplete="off" maxlength="100" required>
+        <datalist id="catalogo-patologias">
+            {% for enfermedad in enfermedades_disponibles %}
+                <option value="{{ enfermedad.descripcion }}"></option>
+            {% endfor %}
+        </datalist>
+        <ul id="resultados-patologias" class="dropdown-menu dropdown-menu-patologias w-100 shadow-sm" role="listbox" aria-label="Coincidencias del catálogo"></ul>
+        <span class="visually-hidden" id="estado-patologias" role="status"></span>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">Agregar diagnóstico</button>
+</form>
+
+<details class="border rounded p-3 mt-3"{% if propuesta_patologia %} open{% endif %}>
+    <summary class="text-primary fw-semibold">Crear patología</summary>
+    <form method="post" class="mt-3" data-enviar-una-vez{% if not propuesta_patologia %}
+          data-confirmar="¿Quieres crear la patología en el catálogo y dejarla pendiente de guardar con la ficha clínica?" data-confirmar-boton="Crear y agregar"{% endif %}>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="crear_enfermedad">
+        {% if propuesta_patologia %}
+            <p id="confirmar-nueva-patologia" class="small mb-3">«{{ propuesta_patologia }}» no está en el catálogo. ¿Quieres crearla y agregarla a esta consulta? Quedará pendiente hasta guardar la ficha clínica.</p>
+        {% endif %}
+        <div class="mb-3">
+            <label for="nombre-patologia" class="form-label">Nombre de la patología</label>
+            <input type="text" class="form-control" id="nombre-patologia" name="nombre_patologia"
+                   value="{{ propuesta_patologia }}" maxlength="100" autocomplete="off" required>
+        </div>
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-sm fw-bold text-wrap"{% if propuesta_patologia %} autofocus aria-describedby="confirmar-nueva-patologia"{% endif %}>Crear y agregar</button>
+            {% if propuesta_patologia %}
+                <a href="{% url 'atender_cita' cita.pk %}" class="btn btn-outline-secondary btn-sm">Cancelar</a>
+            {% endif %}
+        </div>
+    </form>
+</details>

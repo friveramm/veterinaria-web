@@ -9,8 +9,8 @@
         <div class="row g-4">
             <div class="col-lg-7">
                 <div class="card shadow border-0 h-100 bg-white">
-                    <div class="card-header bg-dark-purple text-white p-3 d-flex justify-content-between align-items-center">
-                        <h4 class="mb-0 fw-bold">Consulta Clínica: <span class="nombre-mascota-highlight">{{ cita.mascota.nombre }}</span></h4>
+                    <div class="card-header bg-dark-purple text-white p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h4 class="mb-0 fw-bold text-break">Consulta Clínica: <span class="nombre-mascota-highlight">{{ cita.mascota.nombre }}</span></h4>
                         
                         {% if not entrada %}
                             <span class="badge bg-primary border border-light fs-6 shadow-sm">Nueva Consulta</span>
@@ -25,12 +25,13 @@
                             <h5 class="fw-bold text-dark">Resumen de la Cita</h5>
                             <p class="text-muted">
                                 Dueño de la Mascota: <strong>{{ cita.mascota.dueno.nombre }}</strong><br>
+                                Especie: <strong class="text-break">{{ cita.mascota.especie }}</strong><br>
                                 Edad de la Mascota: <strong>{{ cita.mascota.edad_calculada }}</strong><br>
                                 Cita N° {{ cita.n_cita }} (Horario: {{ cita.hora|time:"H:i" }} - {{ cita.hora_fin|time:"H:i" }})
                             </p>
                             <hr class="text-muted">
 
-                            <form method="POST" id="form-atencion">
+                            <form method="POST" id="form-atencion"{% if entrada %} data-confirmar="¿Confirmas que deseas reescribir y actualizar los datos originales de esta consulta médica?" data-confirmar-boton="Actualizar"{% endif %}>
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="guardar_atencion">
                                 
@@ -67,8 +68,7 @@
                                     Guardar Ficha Clínica
                                 </button>
                             {% elif entrada and puede_editar %}
-                                <button type="submit" id="btn-actualizar" form="form-atencion" class="btn btn-primary fw-bold px-4 shadow-sm" 
-                                        onclick="return confirm('¿Confirmas que deseas reescribir y actualizar los datos originales de esta consulta médica?');">
+                                <button type="submit" id="btn-actualizar" form="form-atencion" class="btn btn-primary fw-bold px-4 shadow-sm"{% if tiene_diagnosticos_pendientes %} data-diagnosticos-pendientes{% endif %}>
                                     Actualizar Cambios
                                 </button>
                             {% endif %}
@@ -83,56 +83,17 @@
                         <h4 class="mb-0 fw-bold">Historial Clínico Patológico</h4>
                     </div>
                     <div class="card-body p-4">
-                        <h5 class="mb-3 text-dark fw-bold">Enfermedades Diagnosticadas</h5>
-                        
+                        <h5 class="mb-3 text-dark fw-bold">Diagnósticos</h5>
                         <div class="mb-4">
-                            {% if enfermedades_actuales %}
-                                <ul class="list-group">
-                                    {% for enf in enfermedades_actuales %}
-                                        <li class="list-group-item d-flex justify-content-between align-items-center bg-light border-start border-danger border-4 my-1 rounded">
-                                            <span class="text-dark"><strong>{{ enf.descripcion }}</strong></span>
-                                            
-                                            {% if puede_editar or not entrada %}
-                                                <form method="POST" style="display:inline;" onsubmit="return confirm('RETIRAR DIAGNÓSTICO: ¿Confirmas que deseas quitar la enfermedad \u0027{{ enf.descripcion }}\u0027 del expediente del paciente? Esto alterará sus antecedentes.');">
-                                                    {% csrf_token %}
-                                                    <input type="hidden" name="action" value="quitar_enfermedad">
-                                                    <input type="hidden" name="enfermedad_id" value="{{ enf.id_enfermedad }}">
-                                                    <button type="submit" class="btn btn-outline-danger btn-sm py-0 fw-bold">Quitar</button>
-                                                </form>
-                                            {% else %}
-                                                <span class="badge bg-secondary text-white">Permanente</span>
-                                            {% endif %}
-                                        </li>
-                                    {% endfor %}
-                                </ul>
-                            {% else %}
-                                <div class="alert alert-light border text-muted py-2 mb-0">No registra patologías activas en el expediente.</div>
-                            {% endif %}
+                            {% include 'clinica/_historial_patologico.html' with puede_retirar=puede_modificar_diagnosticos %}
                         </div>
 
                         <hr class="text-muted my-4">
 
                         <h5 class="text-dark fw-bold mb-3">Diagnosticar Nueva Patología</h5>
                         
-                        {% if puede_editar or not entrada %}
-                            <form method="POST" class="bg-light p-3 rounded border" onsubmit="return confirm('SENSIDILIDAD DE DATOS: ¿Estás seguro de incorporar de forma oficial esta patología al expediente histórico permanente de la mascota?');">
-                                {% csrf_token %}
-                                <input type="hidden" name="action" value="agregar_enfermedad">
-                                
-                                <div class="mb-3">
-                                    <label for="campo-enfermedad-id" class="form-label text-muted small fw-bold">Seleccionar del Catálogo Base</label>
-                                    <select id="campo-enfermedad-id" class="form-select border-primary" name="enfermedad_id" required {% if enfermedades_disponibles.count == 0 %}disabled{% endif %}>
-                                        <option value="">Seleccionar Patología</option>
-                                        {% for enf_dis in enfermedades_disponibles %}
-                                            <option value="{{ enf_dis.id_enfermedad }}">{{ enf_dis.descripcion }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                                
-                                <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold shadow-sm" {% if enfermedades_disponibles.count == 0 %}disabled{% endif %}>
-                                    Registrar Diagnóstico Médico
-                                </button>
-                            </form>
+                        {% if puede_modificar_diagnosticos %}
+                            {% include 'clinica/_formulario_diagnosticos.html' %}
                         {% else %}
                             <div class="alert alert-light text-muted border py-3 text-center">
                                 Historial de diagnósticos cerrado.<br>Para agregar nuevas patologías debe agendar una nueva interconsulta.
@@ -147,5 +108,7 @@
 {% endblock %}
 
 {% block extra_js %}
-    <script src="{% static 'clinica/js/atencion.js' %}"></script>
+    <script src="{% static 'clinica/js/atencion.js' %}?v=2"></script>
+    <script src="{% static 'clinica/js/catalogo_patologias.js' %}?v=2"></script>
+    <script src="{% static 'clinica/js/formulario.js' %}"></script>
     {% endblock %}

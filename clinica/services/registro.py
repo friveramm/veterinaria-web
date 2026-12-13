@@ -6,7 +6,7 @@ from ..models import Dueno
 from ..repositories.personas import correo_en_uso, rut_dueno_en_uso, username_en_uso
 from ..utils.nombres import construir_nombres
 from ..utils.rut import validar_rut
-from .entradas import validar_longitudes
+from .entradas import validar_correo, validar_longitudes
 from .errores import ErrorDeNegocio
 
 
@@ -22,6 +22,7 @@ def registrar_cliente(*, rut, username, email, password, direccion, fono,
     first_name, last_name, nombre_completo = construir_nombres(
         primer_nombre, segundo_nombre, primer_apellido, segundo_apellido)
 
+    email = validar_correo(email)
     validar_longitudes(User, username=username, email=email)
     validar_longitudes(Dueno, nombre=nombre_completo, direccion=direccion, correo=email, fono=fono)
 

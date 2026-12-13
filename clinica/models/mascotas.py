@@ -44,6 +44,21 @@ class Mascota(models.Model):
         else:
             return f"{anios} año{'s' if anios != 1 else ''}, {meses} mes{'es' if meses != 1 else ''}"
 
+class Diagnostico(models.Model):
+    """Registro patológico, pendiente hasta guardar la atención o retirado con fecha."""
+
+    mascota = models.ForeignKey(Mascota, on_delete=models.CASCADE, related_name='diagnosticos')
+    enfermedad = models.ForeignKey(Enfermedad, on_delete=models.PROTECT)
+    cita_pendiente = models.ForeignKey('Cita', on_delete=models.CASCADE, null=True, blank=True)
+    registrado_en = models.DateTimeField(null=True, blank=True)
+    retirado_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['cita_pendiente', 'enfermedad'], name='clinica_diagnostico_pendiente_unico'),
+        ]
+
+
 class Ficha(models.Model):
     id_ficha = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     n_ficha = models.IntegerField(unique=True)

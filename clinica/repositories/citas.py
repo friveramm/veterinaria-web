@@ -2,12 +2,30 @@
 from django.db.models import Avg
 from django.shortcuts import get_object_or_404
 
-from ..models import Cita, Feedback
+from ..models import Cita, Feedback, HorarioLaboral
 
 
 def citas_del_dia(profesional, dia):
     return Cita.objects.filter(
         profesional=profesional, dia=dia).select_related('mascota', 'sucursal').order_by('hora')
+
+
+def bloques_de_atencion(profesional, sucursal, dia_semana):
+    """Bloques laborales activos del profesional en una sucursal y día de la semana (0 = lunes)."""
+    return HorarioLaboral.objects.filter(
+        profesional=profesional, sucursal=sucursal, dia_semana=dia_semana, activo=True).order_by('hora_inicio')
+
+
+def dias_de_atencion(profesional, sucursal):
+    """Días de la semana (0 = lunes) en que el profesional atiende en la sucursal."""
+    return sorted(set(HorarioLaboral.objects.filter(
+        profesional=profesional, sucursal=sucursal, activo=True).values_list('dia_semana', flat=True)))
+
+
+def horas_ocupadas(profesional, dia):
+    """Pares (inicio, fin) de las citas del profesional en el día."""
+    return list(Cita.objects.filter(profesional=profesional, dia=dia, hora_fin__isnull=False)
+                .values_list('hora', 'hora_fin'))
 
 
 def obtener_cita_o_404(cita_id):
