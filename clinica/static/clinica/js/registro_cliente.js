@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // 0. LÓGICA DE ÉXITO: CONTADOR Y REDIRECCIÓN
     const contadorEl = document.getElementById('contador');
     if (contadorEl) {
-        let segundos = 10;
+        let segundos = Number(contadorEl.textContent);
         // Obtener la URL que inyectó Django en el HTML
         const urlLogin = contadorEl.getAttribute('data-url-login');
 

@@ -24,15 +24,24 @@ class RegistroClienteTest(BaseTest):
 
     def test_registro_exitoso_crea_usuario_y_dueno(self):
         respuesta = self.client.post(self.url, datos_registro())
-        self.assertEqual(respuesta.status_code, 200)
+        self.assertRedirects(respuesta, self.url, fetch_redirect_response=False)
+        respuesta = self.client.get(self.url)
         self.assertTrue(respuesta.context['registro_exitoso'])
         self.assertEqual(respuesta.context['nombre_usuario'], 'Ana')
+        self.assertContains(
+            respuesta,
+            f'<div class="display-3 fw-bold text-primary" id="contador" '
+            f'data-url-login="{reverse("login")}">5</div>',
+            html=True,
+        )
         dueno = Dueno.objects.get(user__username='nuevo')
         self.assertEqual(dueno.rut, '111111111')
         self.assertEqual(dueno.nombre, 'Ana Maria Perez Soto')
         self.assertEqual(dueno.user.first_name, 'Ana Maria')
         self.assertEqual(dueno.user.last_name, 'Perez Soto')
         self.assertTrue(dueno.user.check_password('Clave-segura-123'))
+        self.assertNotContains(self.client.get(self.url), 'data-url-login')
+        self.assertEqual(User.objects.filter(username='nuevo').count(), 1)
 
     def assert_rechazado(self, datos, fragmento):
         respuesta = self.client.post(self.url, datos)

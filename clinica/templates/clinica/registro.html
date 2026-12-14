@@ -23,7 +23,7 @@
                             
                             <div class="bg-white p-4 rounded shadow-sm border border-primary mb-4 d-inline-block">
                                 <p class="mb-2 text-muted fw-bold text-uppercase small">Redirigiendo al inicio de sesión en</p>
-                                <div class="display-3 fw-bold text-primary" id="contador">10</div>
+                                <div class="display-3 fw-bold text-primary" id="contador" data-url-login="{% url 'login' %}">5</div>
                                 <p class="text-muted small mt-1 mb-0">segundos…</p>
                             </div>
                             
@@ -112,6 +112,6 @@
 {% block extra_js %}
     <script src="{% static 'clinica/js/rut.js' %}"></script>
     <script src="{% static 'clinica/js/validar_rut.js' %}"></script>
-    <script src="{% static 'clinica/js/registro_cliente.js' %}?v=2"></script>
+    <script src="{% static 'clinica/js/registro_cliente.js' %}?v=3"></script>
     <script src="{% static 'clinica/js/formulario.js' %}?v=3"></script>
 {% endblock %}

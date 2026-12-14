@@ -75,10 +75,14 @@ def registro_cliente(request):
             messages.error(request, "No se pudo crear la cuenta. Revisa los datos ingresados e intenta nuevamente.")
             return redirect('registro_cliente')
 
-        return render(request, 'clinica/registro.html',
-                      {'registro_exitoso': True, 'nombre_usuario': primer_nombre})
+        request.session['registro_cliente_confirmado'] = primer_nombre
+        return redirect('registro_cliente')
 
-    return render(request, 'clinica/registro.html')
+    nombre_usuario = request.session.pop('registro_cliente_confirmado', None)
+    return render(request, 'clinica/registro.html', {
+        'registro_exitoso': nombre_usuario is not None,
+        'nombre_usuario': nombre_usuario,
+    })
 
 
 def error_404_view(request, exception=None):
