@@ -41,7 +41,7 @@
     </nav>
 
     <main id="contenido" tabindex="-1" class="flex-grow-1">
-        {% include 'clinica/_mensajes.html' %}
+        <div id="mensajes-jefatura">{% include 'clinica/_mensajes.html' %}</div>
         {% block content %}
         {% endblock %}
     </main>
