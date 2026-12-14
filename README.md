@@ -26,9 +26,7 @@ En **Mis Mascotas**, cada tarjeta muestra el nombre, la especie, la edad calcula
 
 La portada muestra el carrusel de mascotas, el catálogo de servicios y las reseñas.
 
-<img width="1080" height="608" alt="index-demo-01" src="https://github.com/user-attachments/assets/0cc9db34-ceb7-4ed1-8bc8-51ea3817773b" />
-
-_GIF pendiente: portada y navegación._
+<img width="1080" height="608" alt="Portada pública, carrusel de mascotas, catálogo y reseñas" src="docs/gifs/portal-publico.gif" />
 
 </details>
 
@@ -37,20 +35,16 @@ _GIF pendiente: portada y navegación._
 
 El formulario comprueba la disponibilidad del nombre de usuario, el RUT y el correo durante el registro.
 
-<img width="1080" height="608" alt="creacion-cliente-demo" src="https://github.com/user-attachments/assets/a0f4654b-ece4-4bae-b66f-2146f0c46bdf" />
-
-_GIF pendiente: registro de un cliente._
+<img width="1080" height="608" alt="Formulario de registro, confirmación y acceso al portal del cliente" src="docs/gifs/registro-clientes.gif" />
 
 </details>
 
 <details>
 <summary>Registro de mascotas</summary>
 
-El portal permite registrar una mascota y consultar su ficha desde la tarjeta que se agrega a **Mis Mascotas**.
+El portal permite registrar una mascota y ver su tarjeta en **Mis Mascotas**, desde donde se puede acceder a su ficha.
 
-<img width="1080" height="608" alt="crear-mascota-demo" src="https://github.com/user-attachments/assets/07e85ed3-71cb-4da6-9ca1-122024dcf0e2" />
-
-_GIF pendiente: registro de una mascota y consulta de su ficha._
+<img width="1080" height="608" alt="Registro de una mascota y su tarjeta en Mis Mascotas" src="docs/gifs/registro-mascotas.gif" />
 
 </details>
 
@@ -59,9 +53,7 @@ _GIF pendiente: registro de una mascota y consulta de su ficha._
 
 El cliente selecciona una mascota, una sucursal, un servicio, un profesional y una hora disponible. La cita confirmada aparece en **Próximas Citas**.
 
-<img width="1080" height="608" alt="agendar-demo" src="https://github.com/user-attachments/assets/a3d7c412-941c-402c-8d0c-45d4070e3cf2" />
-
-_GIF pendiente: reserva de una cita._
+<img width="1080" height="608" alt="Reserva de una cita y confirmación en Próximas Citas" src="docs/gifs/agendamiento-citas.gif" />
 
 </details>
 
@@ -70,24 +62,16 @@ _GIF pendiente: reserva de una cita._
 
 La intranet muestra la agenda diaria y permite buscar pacientes, registrar atenciones y consultar el expediente clínico.
 
-<img width="1080" height="608" alt="vista-vet-demo" src="https://github.com/user-attachments/assets/e2ef63a3-2bef-4111-9274-a7c72e60ba98" />
-
-_GIF pendiente: agenda y expediente clínico._
+<img width="1080" height="608" alt="Agenda veterinaria, registro de la atención y consulta del expediente clínico" src="docs/gifs/intranet-veterinaria.gif" />
 
 </details>
 
 <details>
 <summary>Panel de jefatura y catálogo público</summary>
 
-El panel de jefatura muestra la recaudación mensual y los recuentos de citas. Los servicios se administran en Django y se consultan en el catálogo de la portada.
+El panel de jefatura muestra la recaudación mensual y los recuentos de citas. El recorrido muestra cómo se registra un servicio desde Catálogos y cómo aparece después en la portada.
 
-<img width="1080" height="608" alt="dashboard-admin-demo" src="https://github.com/user-attachments/assets/6fa21fe0-1ee6-44c8-af05-b2944cae961b" />
-
-_GIF pendiente: panel de jefatura y alta de un servicio en la administración._
-
-<img width="1080" height="608" alt="index-demo-02" src="https://github.com/user-attachments/assets/0743b851-bbe1-4522-8551-93bc1ca9b8db" />
-
-_GIF pendiente: servicio publicado en el catálogo de la portada._
+<img width="1080" height="608" alt="Alta de un servicio en jefatura y consulta en el catálogo de la portada" src="docs/gifs/jefatura-catalogo.gif" />
 
 </details>
 
