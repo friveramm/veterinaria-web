@@ -93,7 +93,7 @@ _GIF pendiente: servicio publicado en el catálogo de la portada._
 
 ## Tecnologías
 
-- **Backend:** Python 3.12 o superior dentro de las versiones compatibles con Django 6.0. La integración continua usa Python 3.14.
+- **Backend:** Python 3.12 o superior dentro de las versiones compatibles con Django 6.0.11. La integración continua usa Python 3.14.
 - **Base de datos:** PostgreSQL mediante `psycopg2-binary`. Las pruebas locales usan SQLite en memoria de forma predeterminada.
 - **Interfaz:** plantillas Django, HTML, CSS, Bootstrap 5 y JavaScript sin frameworks.
 - **Integraciones:** The Cat API y Dog CEO API proporcionan imágenes para el carrusel de la portada.
